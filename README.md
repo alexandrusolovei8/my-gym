@@ -8,7 +8,7 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 0 (preparación del proyecto). Aún no hay funcionalidades de la app.
+> 🚧 **Estado:** Fase 1 completada (núcleo de datos). La interfaz llegará en la Fase 2.
 
 ## Objetivos del MVP
 
@@ -73,11 +73,22 @@ docs/
 Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](docs/decisions/):
 
 - [0001 · Offline-first: PWA + IndexedDB con Dexie.js](docs/decisions/0001-offline-first-pwa-dexie.md)
+- [0002 · Repositorios tipados y borrado lógico sobre Dexie](docs/decisions/0002-repositorios-y-borrado-logico.md)
+
+### Capa de datos
+
+- **Esquema versionado** en `src/db/database.ts` (v1). Todas las entidades tienen UUID,
+  `createdAt`, `updatedAt` y borrado lógico (`deletedAt`) para poder sincronizar en el futuro.
+- **Repositorios tipados** (`src/db/repositories/`): CRUD con marcas de tiempo automáticas,
+  búsqueda de ejercicios sin tener en cuenta mayúsculas ni tildes y consulta de "la última vez"
+  que hiciste un ejercicio.
+- **Catálogo inicial** de ~70 ejercicios en español con ids deterministas, cargado una sola vez.
+- Los pesos se guardan **siempre en kg**.
 
 ## Hoja de ruta
 
 - [x] Fase 0: preparación del proyecto
-- [ ] Fase 1: núcleo de datos (Dexie, repositorios, seed)
+- [x] Fase 1: núcleo de datos (Dexie, repositorios, seed)
 - [ ] Fase 2: registrar un entrenamiento
 - [ ] Fase 3: historial y rutinas
 - [ ] Fase 4: PWA y offline
