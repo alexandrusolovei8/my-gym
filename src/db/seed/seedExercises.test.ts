@@ -1,0 +1,66 @@
+import { EQUIPMENT, MUSCLE_GROUPS } from '../types';
+import { SEED_EXERCISES } from './exercises';
+import { seedExerciseId, seedExercises } from './seedExercises';
+import { createTestDb } from '@/tests/db';
+
+describe('seed catalogue', () => {
+  it('has around 60 exercises with unique ids', () => {
+    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(55);
+    const ids = SEED_EXERCISES.map((e) => seedExerciseId(e.name));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('covers every muscle group except "other" and uses valid equipment', () => {
+    const groups = new Set(SEED_EXERCISES.map((e) => e.muscleGroup));
+    for (const group of MUSCLE_GROUPS.filter((g) => g !== 'other')) {
+      expect(groups).toContain(group);
+    }
+    for (const exercise of SEED_EXERCISES) {
+      expect(EQUIPMENT).toContain(exercise.equipment);
+    }
+  });
+});
+
+describe('seedExercises', () => {
+  let ctx: ReturnType<typeof createTestDb>;
+
+  beforeEach(() => {
+    ctx = createTestDb();
+  });
+
+  afterEach(async () => {
+    await ctx.dispose();
+  });
+
+  it('loads the catalogue as built-in exercises with deterministic ids', async () => {
+    const inserted = await seedExercises(ctx.db, ctx.clock);
+
+    expect(inserted).toBe(SEED_EXERCISES.length);
+    await expect(ctx.repos.exercises.count()).resolves.toBe(SEED_EXERCISES.length);
+
+    const bench = await ctx.repos.exercises.getById('seed-press-de-banca');
+    expect(bench).toMatchObject({ name: 'Press de banca', muscleGroup: 'chest', isCustom: false });
+  });
+
+  it('is idempotent', async () => {
+    await seedExercises(ctx.db, ctx.clock);
+    const before = await ctx.db.exercises.toArray();
+
+    await expect(seedExercises(ctx.db, ctx.clock)).resolves.toBe(0);
+    await expect(ctx.db.exercises.toArray()).resolves.toEqual(before);
+  });
+
+  it('does not bring back a built-in exercise the user deleted', async () => {
+    await seedExercises(ctx.db, ctx.clock);
+    await ctx.repos.exercises.softDelete('seed-press-de-banca');
+
+    await seedExercises(ctx.db, ctx.clock);
+
+    await expect(ctx.repos.exercises.getById('seed-press-de-banca')).resolves.toBeUndefined();
+  });
+
+  it('adds only the missing entries when the catalogue grows', async () => {
+    await seedExercises(ctx.db, ctx.clock, SEED_EXERCISES.slice(0, 10));
+    await expect(seedExercises(ctx.db, ctx.clock)).resolves.toBe(SEED_EXERCISES.length - 10);
+  });
+});
