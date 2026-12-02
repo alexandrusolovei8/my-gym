@@ -8,7 +8,25 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 1 completada (núcleo de datos). La interfaz llegará en la Fase 2.
+> 🚧 **Estado:** Fase 2 completada: ya se puede registrar un entrenamiento completo.
+
+<p align="center">
+  <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
+  <img src="docs/screenshots/anadir-ejercicio.png" alt="Buscador de ejercicios con filtros por grupo muscular" width="280" />
+</p>
+
+## Qué puedes hacer ya
+
+- Empezar un entrenamiento (o continuar el que dejaste abierto) con un toque.
+- Añadir ejercicios con un buscador que ignora tildes y mayúsculas, filtrar por grupo muscular o
+  crear un ejercicio propio al vuelo.
+- Registrar series con botones grandes de −/+ (2,5 kg y 1 rep) o escribiendo el número, y marcarlas
+  como hechas. Duplicar o borrar series y quitar ejercicios.
+- Ver qué hiciste **la última vez** en cada ejercicio; la nueva serie N se precarga con la serie N
+  de entonces.
+- Temporizador de descanso (90 s, ajustable ±15 s) que arranca al completar una serie y avisa con
+  vibración y un pitido. Sobrevive a recargar la página.
+- Terminar con un resumen (duración, ejercicios, series y volumen) o descartar el entrenamiento.
 
 ## Objetivos del MVP
 
@@ -21,15 +39,16 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Stack
 
-| Área    | Tecnología                                                   |
-| ------- | ------------------------------------------------------------ |
-| UI      | React 18, TypeScript (estricto), Tailwind CSS 4              |
-| Build   | Vite                                                         |
-| Datos   | IndexedDB con Dexie.js (próximamente)                        |
-| Offline | `vite-plugin-pwa` (próximamente)                             |
-| Tests   | Vitest + Testing Library; Playwright para E2E (próximamente) |
-| Calidad | ESLint (typescript-eslint estricto, jsx-a11y), Prettier      |
-| CI      | GitHub Actions: lint, formato, typecheck, tests y build      |
+| Área         | Tecnología                                                                    |
+| ------------ | ----------------------------------------------------------------------------- |
+| UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                 |
+| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                        |
+| Build        | Vite                                                                          |
+| Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                  |
+| Offline      | `vite-plugin-pwa` (próximamente)                                              |
+| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright para E2E (próximamente) |
+| Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                       |
+| CI           | GitHub Actions: lint, formato, typecheck, tests y build                       |
 
 ## Cómo ejecutarlo
 
@@ -89,8 +108,21 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 
 - [x] Fase 0: preparación del proyecto
 - [x] Fase 1: núcleo de datos (Dexie, repositorios, seed)
-- [ ] Fase 2: registrar un entrenamiento
+- [x] Fase 2: registrar un entrenamiento
 - [ ] Fase 3: historial y rutinas
 - [ ] Fase 4: PWA y offline
 - [ ] Fase 5: progreso (PRs, 1RM, gráficas)
 - [ ] Fase 6: pulido y despliegue
+
+### Después del MVP
+
+- [ ] Sincronización con un backend ligero (p. ej. Supabase), aprovechando los UUID, `updatedAt` y
+      el borrado lógico que ya tiene el modelo.
+- [ ] **Resumen semanal/mensual por correo**, como ejercicio de integración con herramientas de IA:
+  1. Lógica de resumen en la app (volumen, PRs, frecuencia) como funciones puras y testeadas.
+  2. Sincronizar los datos con el backend para que estén accesibles fuera del dispositivo.
+  3. Un **servidor MCP propio de GymLog** que exponga los entrenamientos a Claude.
+  4. Una **tarea programada de Claude** que lea los datos por ese MCP, redacte un resumen con
+     observaciones útiles y lo envíe por correo.
+- [ ] Una **skill de Claude** para analizar el progreso y **hooks** de Claude Code que ejecuten
+      lint y tests al editar.
