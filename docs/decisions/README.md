@@ -3,7 +3,8 @@
 Cada decisión técnica relevante se documenta en un archivo numerado con el formato
 [MADR](https://adr.github.io/madr/) simplificado: contexto, opciones, decisión y consecuencias.
 
-| Nº                                            | Decisión                                          | Estado   |
-| --------------------------------------------- | ------------------------------------------------- | -------- |
-| [0001](0001-offline-first-pwa-dexie.md)       | Offline-first: PWA + IndexedDB con Dexie.js       | Aceptada |
-| [0002](0002-repositorios-y-borrado-logico.md) | Repositorios tipados y borrado lógico sobre Dexie | Aceptada |
+| Nº                                               | Decisión                                                                 | Estado   |
+| ------------------------------------------------ | ------------------------------------------------------------------------ | -------- |
+| [0001](0001-offline-first-pwa-dexie.md)          | Offline-first: PWA + IndexedDB con Dexie.js                              | Aceptada |
+| [0002](0002-repositorios-y-borrado-logico.md)    | Repositorios tipados y borrado lógico sobre Dexie                        | Aceptada |
+| [0003](0003-pwa-actualizaciones-y-despliegue.md) | PWA: actualizaciones con aviso, precache completo y despliegue en Vercel | Aceptada |

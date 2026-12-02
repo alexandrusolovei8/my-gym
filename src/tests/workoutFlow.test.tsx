@@ -110,3 +110,14 @@ describe('active workout flow', () => {
     expect(await screen.findByRole('region', { name: 'Press Landmine' })).toBeInTheDocument();
   });
 });
+
+describe('app shortcut', () => {
+  beforeEach(async () => {
+    await resetAppDatabase();
+  });
+
+  it('/start opens a new workout', async () => {
+    renderApp('/start');
+    expect(await screen.findByText('Añade tu primer ejercicio para empezar.')).toBeInTheDocument();
+  });
+});

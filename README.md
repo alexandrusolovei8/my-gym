@@ -8,7 +8,7 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 3 completada: entrenamientos, historial editable y rutinas.
+> 🚧 **Estado:** Fase 4 completada: PWA instalable que funciona sin conexión.
 
 <p align="center">
   <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
@@ -49,16 +49,34 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Stack
 
-| Área         | Tecnología                                                                    |
-| ------------ | ----------------------------------------------------------------------------- |
-| UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                 |
-| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                        |
-| Build        | Vite                                                                          |
-| Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                  |
-| Offline      | `vite-plugin-pwa` (próximamente)                                              |
-| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright para E2E (próximamente) |
-| Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                       |
-| CI           | GitHub Actions: lint, formato, typecheck, tests y build                       |
+| Área         | Tecnología                                                                           |
+| ------------ | ------------------------------------------------------------------------------------ |
+| UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                        |
+| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                               |
+| Build        | Vite                                                                                 |
+| Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                         |
+| Offline      | `vite-plugin-pwa` (Workbox): precache completo y aviso de actualización              |
+| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright (E2E offline en CI)            |
+| Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                              |
+| CI/CD        | GitHub Actions (lint, formato, typecheck, tests, build y E2E) y despliegue en Vercel |
+
+## Instalar y usar sin conexión
+
+1. Abre la demo en el móvil (Chrome en Android o Safari en iOS).
+2. Android: menú ⋮ → **Instalar aplicación**. iOS: botón Compartir → **Añadir a pantalla de
+   inicio**.
+3. Tras la primera carga aparece "Lista para usar sin conexión": desde ahí funciona en modo avión.
+4. Mantén pulsado el icono para los accesos directos (empezar entrenamiento, historial, rutinas).
+
+En local, el service worker solo existe en el build de producción:
+
+```bash
+pnpm build && pnpm preview   # http://localhost:4173
+```
+
+En Chrome DevTools → **Application** puedes ver el manifest y el service worker, y marcar
+**Offline** en _Service workers_ para probar sin red. Desde el móvil hace falta HTTPS, por eso se
+usa el despliegue de Vercel en lugar de `pnpm dev --host`.
 
 ## Cómo ejecutarlo
 
@@ -72,16 +90,17 @@ pnpm dev --host   # para abrirlo desde el móvil en la misma red
 
 ### Scripts
 
-| Comando           | Descripción                         |
-| ----------------- | ----------------------------------- |
-| `pnpm dev`        | Servidor de desarrollo              |
-| `pnpm build`      | Typecheck + build de producción     |
-| `pnpm preview`    | Sirve el build (para probar la PWA) |
-| `pnpm test`       | Tests unitarios (Vitest)            |
-| `pnpm test:watch` | Tests en modo watch                 |
-| `pnpm lint`       | ESLint                              |
-| `pnpm typecheck`  | `tsc` sin emitir                    |
-| `pnpm format`     | Formatea con Prettier               |
+| Comando           | Descripción                           |
+| ----------------- | ------------------------------------- |
+| `pnpm dev`        | Servidor de desarrollo                |
+| `pnpm build`      | Typecheck + build de producción       |
+| `pnpm preview`    | Sirve el build (para probar la PWA)   |
+| `pnpm test`       | Tests unitarios (Vitest)              |
+| `pnpm test:watch` | Tests en modo watch                   |
+| `pnpm test:e2e`   | Tests E2E (Playwright) sobre el build |
+| `pnpm lint`       | ESLint                                |
+| `pnpm typecheck`  | `tsc` sin emitir                      |
+| `pnpm format`     | Formatea con Prettier                 |
 
 ## Estructura
 
@@ -103,6 +122,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 
 - [0001 · Offline-first: PWA + IndexedDB con Dexie.js](docs/decisions/0001-offline-first-pwa-dexie.md)
 - [0002 · Repositorios tipados y borrado lógico sobre Dexie](docs/decisions/0002-repositorios-y-borrado-logico.md)
+- [0003 · PWA: actualizaciones con aviso, precache y despliegue](docs/decisions/0003-pwa-actualizaciones-y-despliegue.md)
 
 ### Capa de datos
 
@@ -120,7 +140,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 1: núcleo de datos (Dexie, repositorios, seed)
 - [x] Fase 2: registrar un entrenamiento
 - [x] Fase 3: historial y rutinas
-- [ ] Fase 4: PWA y offline
+- [x] Fase 4: PWA y offline
 - [ ] Fase 5: progreso (PRs, 1RM, gráficas)
 - [ ] Fase 6: pulido y despliegue
 
