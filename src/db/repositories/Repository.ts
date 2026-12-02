@@ -57,6 +57,20 @@ export class Repository<T extends BaseEntity> {
     });
   }
 
+  /**
+   * Read-modify-write inside a transaction: `change` receives the stored entity
+   * and returns the patch to apply. Safe against concurrent edits (fast taps).
+   */
+  async modify(id: UUID, change: (current: T) => EntityPatch<T>): Promise<T> {
+    return this.table.db.transaction('rw', this.table, async () => {
+      const current = await this.getById(id);
+      if (!current) {
+        throw new EntityNotFoundError(this.entityName, id);
+      }
+      return this.update(id, change(current));
+    });
+  }
+
   /** Marks the entity as deleted without removing it, so it can be synced later. */
   async softDelete(id: UUID): Promise<void> {
     await this.table.db.transaction('rw', this.table, async () => {
