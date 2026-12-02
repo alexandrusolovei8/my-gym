@@ -8,11 +8,15 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 2 completada: ya se puede registrar un entrenamiento completo.
+> 🚧 **Estado:** Fase 3 completada: entrenamientos, historial editable y rutinas.
 
 <p align="center">
   <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
   <img src="docs/screenshots/anadir-ejercicio.png" alt="Buscador de ejercicios con filtros por grupo muscular" width="280" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/editor-rutina.png" alt="Editor de rutinas con series y repeticiones objetivo" width="280" />
+  <img src="docs/screenshots/detalle-entrenamiento.png" alt="Detalle editable de un entrenamiento del historial" width="280" />
 </p>
 
 ## Qué puedes hacer ya
@@ -27,6 +31,12 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 - Temporizador de descanso (90 s, ajustable ±15 s) que arranca al completar una serie y avisa con
   vibración y un pitido. Sobrevive a recargar la página.
 - Terminar con un resumen (duración, ejercicios, series y volumen) o descartar el entrenamiento.
+- **Historial** agrupado por mes, con duración, series, volumen y ejercicios de cada sesión. El
+  detalle se puede editar (series, ejercicios y notas) y borrar con opción de **deshacer**.
+- **Rutinas** con series y repeticiones objetivo, ordenables con ↑/↓. Al empezar desde una rutina
+  se crean las series objetivo precargadas con la última vez (o con las reps objetivo si es la
+  primera) y se muestra el objetivo en cada ejercicio.
+- **Guardar como rutina** cualquier entrenamiento del historial.
 
 ## Objetivos del MVP
 
@@ -109,7 +119,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 0: preparación del proyecto
 - [x] Fase 1: núcleo de datos (Dexie, repositorios, seed)
 - [x] Fase 2: registrar un entrenamiento
-- [ ] Fase 3: historial y rutinas
+- [x] Fase 3: historial y rutinas
 - [ ] Fase 4: PWA y offline
 - [ ] Fase 5: progreso (PRs, 1RM, gráficas)
 - [ ] Fase 6: pulido y despliegue
