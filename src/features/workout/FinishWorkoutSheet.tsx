@@ -1,9 +1,9 @@
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import type { Workout, WorkoutSet } from '@/db/types';
-import { formatDuration, formatWeight } from '@/lib/format';
 import { strings } from '@/lib/strings';
 import { summarizeWorkout } from '@/lib/workoutSummary';
+import { WorkoutStats } from './WorkoutStats';
 
 interface FinishWorkoutSheetProps {
   open: boolean;
@@ -26,28 +26,11 @@ export function FinishWorkoutSheet({
 }: FinishWorkoutSheetProps) {
   const summary = summarizeWorkout(workout.startedAt, now, sets);
 
-  const stats = [
-    { label: strings.finish.duration, value: formatDuration(summary.durationMs) },
-    { label: strings.finish.exercises, value: String(summary.exerciseCount) },
-    { label: strings.finish.sets, value: String(summary.completedSets) },
-    {
-      label: strings.finish.volume,
-      value: strings.finish.volumeValue(formatWeight(summary.volumeKg)),
-    },
-  ];
-
   return (
     <BottomSheet open={open} title={strings.finish.title} onClose={onClose}>
-      <dl className="mb-4 grid grid-cols-2 gap-2">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-xl bg-slate-800 p-3">
-            <dt className="text-xs text-slate-400 uppercase">{stat.label}</dt>
-            <dd className="text-xl font-bold text-slate-100 tabular-nums">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <WorkoutStats summary={summary} />
 
-      <div className="flex flex-col gap-2">
+      <div className="mt-4 flex flex-col gap-2">
         {summary.completedSets === 0 ? (
           <>
             <p className="text-slate-300">{strings.finish.nothingCompleted}</p>

@@ -12,14 +12,16 @@ interface SetRowProps {
   /** 1-based position shown to the user. */
   index: number;
   onOpenActions: (set: WorkoutSet, index: number) => void;
+  /** Completing the set starts the rest timer (only during a live workout). */
+  startsRestTimer?: boolean;
 }
 
-export function SetRow({ set, index, onOpenActions }: SetRowProps) {
+export function SetRow({ set, index, onOpenActions, startsRestTimer = true }: SetRowProps) {
   const startRest = useRestTimerStore((state) => state.start);
 
   const toggleCompleted = async () => {
     const completed = !set.completed;
-    if (completed) {
+    if (completed && startsRestTimer) {
       // The tap is the user gesture browsers require before playing sound later.
       primeAudio();
       startRest();
