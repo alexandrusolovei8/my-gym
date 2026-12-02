@@ -1,0 +1,87 @@
+import type { RoutineItem } from '@/db/types';
+
+export const DEFAULT_TARGET_SETS = 3;
+
+/** Items sorted by `order` with `order` renumbered 0..n-1. */
+export function normalizeOrder(items: readonly RoutineItem[]): RoutineItem[] {
+  return [...items].sort((a, b) => a.order - b.order).map((item, order) => ({ ...item, order }));
+}
+
+/** Appends an exercise (ignored if already present). */
+export function appendItem(
+  items: readonly RoutineItem[],
+  exerciseId: string,
+  targetSets = DEFAULT_TARGET_SETS,
+): RoutineItem[] {
+  const sorted = normalizeOrder(items);
+  if (sorted.some((item) => item.exerciseId === exerciseId)) return sorted;
+  return [...sorted, { exerciseId, order: sorted.length, targetSets }];
+}
+
+export function removeItem(items: readonly RoutineItem[], exerciseId: string): RoutineItem[] {
+  return normalizeOrder(items.filter((item) => item.exerciseId !== exerciseId));
+}
+
+/** Moves an exercise one position up (-1) or down (+1); no-op at the edges. */
+export function moveItem(
+  items: readonly RoutineItem[],
+  exerciseId: string,
+  direction: -1 | 1,
+): RoutineItem[] {
+  const sorted = normalizeOrder(items);
+  const from = sorted.findIndex((item) => item.exerciseId === exerciseId);
+  const to = from + direction;
+  const moving = sorted[from];
+  const other = sorted[to];
+  if (from === -1 || !moving || !other) return sorted;
+  sorted[from] = other;
+  sorted[to] = moving;
+  return sorted.map((item, order) => ({ ...item, order }));
+}
+
+/** Changes the targets of one exercise. An empty `targetReps` removes it. */
+export function updateItemTargets(
+  items: readonly RoutineItem[],
+  exerciseId: string,
+  targets: { targetSets?: number; targetReps?: string },
+): RoutineItem[] {
+  return normalizeOrder(items).map((item) => {
+    if (item.exerciseId !== exerciseId) return item;
+    const next: RoutineItem = { ...item };
+    if (targets.targetSets !== undefined)
+      next.targetSets = Math.max(1, Math.round(targets.targetSets));
+    if (targets.targetReps !== undefined) {
+      const reps = targets.targetReps.trim();
+      if (reps === '') delete next.targetReps;
+      else next.targetReps = reps;
+    }
+    return next;
+  });
+}
+
+/** "8" when every rep count is the same, "6-10" otherwise, undefined without sets. */
+export function repRange(reps: readonly number[]): string | undefined {
+  if (reps.length === 0) return undefined;
+  const min = Math.min(...reps);
+  const max = Math.max(...reps);
+  return min === max ? String(min) : `${String(min)}-${String(max)}`;
+}
+
+/**
+ * Routine items from the exercise groups of a workout: one item per exercise,
+ * with as many target sets as were done and the rep range of the completed ones.
+ */
+export function itemsFromWorkout(
+  groups: readonly { exerciseId: string; sets: readonly { reps: number; completed: boolean }[] }[],
+): RoutineItem[] {
+  return groups.map((group, order) => {
+    const item: RoutineItem = {
+      exerciseId: group.exerciseId,
+      order,
+      targetSets: Math.max(1, group.sets.length),
+    };
+    const range = repRange(group.sets.filter((set) => set.completed).map((set) => set.reps));
+    if (range !== undefined) item.targetReps = range;
+    return item;
+  });
+}
