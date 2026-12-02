@@ -85,3 +85,15 @@ describe('Repository (via RoutineRepository)', () => {
     expect(names).toEqual(['Empuje', 'Pierna']);
   });
 });
+
+describe('Repository.getMany', () => {
+  it('returns only existing, active entities', async () => {
+    const ctx = createTestDb();
+    const a = await ctx.repos.routines.create({ name: 'A', items: [] });
+    const b = await ctx.repos.routines.create({ name: 'B', items: [] });
+    await ctx.repos.routines.softDelete(b.id);
+
+    await expect(ctx.repos.routines.getMany([a.id, b.id, 'missing'])).resolves.toEqual([a]);
+    await ctx.dispose();
+  });
+});

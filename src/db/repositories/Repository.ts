@@ -37,6 +37,12 @@ export class Repository<T extends BaseEntity> {
     return entity && isActive(entity) ? entity : undefined;
   }
 
+  /** Active entities with the given ids (missing or deleted ones are skipped). */
+  async getMany(ids: readonly UUID[]): Promise<T[]> {
+    const entities = await this.table.bulkGet([...ids]);
+    return entities.filter((entity): entity is T => entity !== undefined && isActive(entity));
+  }
+
   async getAll(): Promise<T[]> {
     return this.table.filter(isActive).toArray();
   }
