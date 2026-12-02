@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { RoutineAddExercisePage } from './pages/RoutineAddExercisePage';
 import { RoutineEditorPage } from './pages/RoutineEditorPage';
 import { RoutinesPage } from './pages/RoutinesPage';
+import { StartPage } from './pages/StartPage';
 import { RootLayout, type RouteHandle } from './pages/RootLayout';
 import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
 import { WorkoutPage } from './pages/WorkoutPage';
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     children: [
       { path: '/', element: <HomePage />, handle: withTabs },
+      { path: '/start', element: <StartPage /> },
       { path: '/workout', element: <WorkoutPage /> },
       { path: '/workout/add', element: <AddExercisePage /> },
       { path: '/history', element: <HistoryPage />, handle: withTabs },

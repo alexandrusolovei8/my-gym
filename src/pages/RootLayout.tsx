@@ -1,6 +1,7 @@
 import { Outlet, useMatches } from 'react-router-dom';
 import { TabBar } from '@/components/TabBar';
 import { ToastHost } from '@/components/ToastHost';
+import { PwaStatus } from '@/features/pwa/PwaStatus';
 import { RestTimerBar } from '@/features/workout/RestTimerBar';
 
 export interface RouteHandle {
@@ -22,6 +23,7 @@ export function RootLayout() {
     <>
       <Outlet />
       <div className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]">
+        <PwaStatus />
         <ToastHost />
         <RestTimerBar />
         {showTabs && <TabBar />}

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useToastStore } from '@/components/toastStore';
+import { ensurePersistentStorage } from '@/db/persistence';
 import type { UUID } from '@/db/types';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { strings } from '@/lib/strings';
@@ -10,6 +11,7 @@ export function useStartRoutine(): (routineId: UUID) => Promise<void> {
   const showToast = useToastStore((state) => state.show);
 
   return async (routineId) => {
+    void ensurePersistentStorage();
     const workout = await workoutActions.startFromRoutine(routineId);
     if (workout.routineId !== routineId) {
       showToast({ message: strings.home.alreadyInProgress });

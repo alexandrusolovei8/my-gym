@@ -130,6 +130,12 @@ export const strings = {
     deleteConfirm: '¿Borrar esta rutina?',
     deleted: 'Rutina borrada',
   },
+  pwa: {
+    offlineReady: 'Lista para usar sin conexión',
+    updateAvailable: 'Nueva versión disponible',
+    update: 'Actualizar',
+    later: 'Más tarde',
+  },
   toast: {
     undo: 'Deshacer',
   },

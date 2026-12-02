@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { ensurePersistentStorage } from '@/db/persistence';
 import { useRoutines } from '@/features/routines/hooks';
 import { useStartRoutine } from '@/features/routines/useStartRoutine';
 import { useActiveWorkout } from '@/features/workout/hooks';
@@ -16,6 +17,7 @@ export function HomePage() {
   const now = useNow(1000, Boolean(active));
 
   const start = async () => {
+    void ensurePersistentStorage();
     await workoutActions.startWorkout();
     await navigate('/workout');
   };
