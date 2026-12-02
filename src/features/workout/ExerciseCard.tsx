@@ -1,0 +1,131 @@
+import { useCallback, useState } from 'react';
+import { BottomSheet } from '@/components/BottomSheet';
+import { Button } from '@/components/Button';
+import type { UUID, WorkoutSet } from '@/db/types';
+import { strings } from '@/lib/strings';
+import { useExercise } from './hooks';
+import { LastSessionSummary } from './LastSessionSummary';
+import { SetRow } from './SetRow';
+import { workoutActions } from './workoutActions';
+
+interface ExerciseCardProps {
+  workoutId: UUID;
+  exerciseId: UUID;
+  sets: WorkoutSet[];
+  now: number;
+}
+
+type Sheet = { kind: 'exercise' } | { kind: 'set'; set: WorkoutSet; index: number } | null;
+
+export function ExerciseCard({ workoutId, exerciseId, sets, now }: ExerciseCardProps) {
+  const exercise = useExercise(exerciseId);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+  }, []);
+
+  const name = exercise?.name ?? strings.common.loading;
+
+  return (
+    <section className="rounded-2xl bg-slate-900 p-2.5" aria-label={name}>
+      <header className="mb-2 flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="truncate text-lg font-semibold text-slate-100">{name}</h2>
+          <LastSessionSummary exerciseId={exerciseId} workoutId={workoutId} now={now} />
+        </div>
+        <button
+          type="button"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
+          aria-label={strings.workout.exerciseOptions(name)}
+          onClick={() => {
+            setSheet({ kind: 'exercise' });
+          }}
+        >
+          ⋯
+        </button>
+      </header>
+
+      <div
+        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-500 uppercase"
+        aria-hidden="true"
+      >
+        <span>#</span>
+        <span>{strings.workout.columns.weight}</span>
+        <span>{strings.workout.columns.reps}</span>
+        <span>✓</span>
+      </div>
+      <ol className="flex flex-col gap-1">
+        {sets.map((set, position) => (
+          <SetRow
+            key={set.id}
+            set={set}
+            index={position + 1}
+            onOpenActions={(selected, index) => {
+              setSheet({ kind: 'set', set: selected, index });
+            }}
+          />
+        ))}
+      </ol>
+
+      <Button
+        variant="ghost"
+        className="mt-2 w-full"
+        onClick={() => void workoutActions.addSet(workoutId, exerciseId)}
+      >
+        + {strings.workout.addSet}
+      </Button>
+
+      <BottomSheet open={sheet?.kind === 'exercise'} title={name} onClose={closeSheet}>
+        <div className="flex flex-col gap-2">
+          <Button
+            variant="danger"
+            block
+            onClick={() => {
+              closeSheet();
+              void workoutActions.removeExercise(workoutId, exerciseId);
+            }}
+          >
+            {strings.workout.removeExercise}
+          </Button>
+          <Button variant="secondary" block onClick={closeSheet}>
+            {strings.common.cancel}
+          </Button>
+        </div>
+      </BottomSheet>
+
+      <BottomSheet
+        open={sheet?.kind === 'set'}
+        title={sheet?.kind === 'set' ? `${name} · ${strings.workout.setLabel(sheet.index)}` : ''}
+        onClose={closeSheet}
+      >
+        {sheet?.kind === 'set' && (
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="secondary"
+              block
+              onClick={() => {
+                closeSheet();
+                void workoutActions.duplicateSet(sheet.set.id);
+              }}
+            >
+              {strings.workout.duplicateSet}
+            </Button>
+            <Button
+              variant="danger"
+              block
+              onClick={() => {
+                closeSheet();
+                void workoutActions.deleteSet(sheet.set.id);
+              }}
+            >
+              {strings.workout.deleteSet}
+            </Button>
+            <Button variant="ghost" block onClick={closeSheet}>
+              {strings.common.cancel}
+            </Button>
+          </div>
+        )}
+      </BottomSheet>
+    </section>
+  );
+}

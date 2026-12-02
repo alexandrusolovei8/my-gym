@@ -1,0 +1,73 @@
+import { NumberStepper } from '@/components/NumberStepper';
+import type { WorkoutSet } from '@/db/types';
+import { REPS_STEP, WEIGHT_STEP_KG } from '@/features/settings/defaults';
+import { formatWeight } from '@/lib/format';
+import { strings } from '@/lib/strings';
+import { primeAudio } from './alerts';
+import { useRestTimerStore } from './restTimerStore';
+import { workoutActions } from './workoutActions';
+
+interface SetRowProps {
+  set: WorkoutSet;
+  /** 1-based position shown to the user. */
+  index: number;
+  onOpenActions: (set: WorkoutSet, index: number) => void;
+}
+
+export function SetRow({ set, index, onOpenActions }: SetRowProps) {
+  const startRest = useRestTimerStore((state) => state.start);
+
+  const toggleCompleted = async () => {
+    const completed = !set.completed;
+    if (completed) {
+      // The tap is the user gesture browsers require before playing sound later.
+      primeAudio();
+      startRest();
+    }
+    await workoutActions.updateSet(set.id, { completed });
+  };
+
+  return (
+    <li
+      className={`grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] items-center gap-1.5 rounded-lg px-1 py-1 transition-colors ${set.completed ? 'bg-emerald-950/70' : ''}`}
+    >
+      <button
+        type="button"
+        className="flex h-11 w-7 items-center justify-center rounded-md text-sm font-semibold text-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
+        aria-label={strings.workout.setOptions(index)}
+        onClick={() => {
+          onOpenActions(set, index);
+        }}
+      >
+        {index}
+      </button>
+      <NumberStepper
+        value={set.weightKg}
+        step={WEIGHT_STEP_KG}
+        decimal
+        format={formatWeight}
+        label={strings.workout.weightLabel(index)}
+        onChange={(weightKg) => void workoutActions.updateSet(set.id, { weightKg })}
+        onStep={(delta) => void workoutActions.stepSet(set.id, 'weightKg', delta)}
+      />
+      <NumberStepper
+        value={set.reps}
+        step={REPS_STEP}
+        label={strings.workout.repsLabel(index)}
+        onChange={(reps) => void workoutActions.updateSet(set.id, { reps })}
+        onStep={(delta) => void workoutActions.stepSet(set.id, 'reps', delta)}
+      />
+      <button
+        type="button"
+        aria-pressed={set.completed}
+        aria-label={
+          set.completed ? strings.workout.markUndone(index) : strings.workout.markDone(index)
+        }
+        className={`flex size-11 items-center justify-center rounded-lg text-xl font-bold focus-visible:outline-2 focus-visible:outline-emerald-400 ${set.completed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'}`}
+        onClick={() => void toggleCompleted()}
+      >
+        ✓
+      </button>
+    </li>
+  );
+}
