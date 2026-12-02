@@ -132,3 +132,76 @@ describe('workoutActions', () => {
     });
   });
 });
+
+describe('workoutActions (routines, notes and undo)', () => {
+  let ctx: ReturnType<typeof createTestDb>;
+  let actions: ReturnType<typeof createWorkoutActions>;
+
+  beforeEach(() => {
+    ctx = createTestDb();
+    actions = createWorkoutActions(ctx.repos);
+  });
+
+  afterEach(async () => {
+    await ctx.dispose();
+  });
+
+  it('startFromRoutine creates the target sets in routine order, prefilled from last time', async () => {
+    const past = await ctx.repos.workouts.create({ startedAt: 1, endedAt: 2 });
+    await ctx.repos.sets.create({
+      workoutId: past.id,
+      exerciseId: 'row',
+      order: 0,
+      weightKg: 70,
+      reps: 10,
+      type: 'normal',
+      completed: true,
+    });
+    const routine = await ctx.repos.routines.create({
+      name: 'Tirón',
+      items: [
+        { exerciseId: 'curl', order: 1, targetSets: 1 },
+        { exerciseId: 'row', order: 0, targetSets: 2 },
+      ],
+    });
+
+    const workout = await actions.startFromRoutine(routine.id);
+
+    expect(workout.routineId).toBe(routine.id);
+    const sets = await ctx.repos.sets.listByWorkout(workout.id);
+    const sorted = [...sets].sort((a, b) => a.createdAt - b.createdAt);
+    expect(sorted.map((s) => [s.exerciseId, s.order, s.weightKg, s.reps])).toEqual([
+      ['row', 0, 70, 10],
+      ['row', 1, 70, 10],
+      ['curl', 0, 0, 0],
+    ]);
+  });
+
+  it('startFromRoutine returns the workout already in progress', async () => {
+    const current = await actions.startWorkout();
+    const routine = await ctx.repos.routines.create({ name: 'X', items: [] });
+    await expect(actions.startFromRoutine(routine.id)).resolves.toEqual(current);
+  });
+
+  it('updates notes', async () => {
+    const workout = await actions.startWorkout();
+    await actions.updateNotes(workout.id, '  Buen día  ');
+    expect((await ctx.repos.workouts.getById(workout.id))?.notes).toBe('Buen día');
+  });
+
+  it('deleteWorkout can be undone, keeping earlier deleted sets deleted', async () => {
+    const workout = await actions.startWorkout();
+    await actions.addExercise(workout.id, 'bench');
+    const extra = await actions.addSet(workout.id, 'bench');
+    await actions.deleteSet(extra.id);
+
+    const deleted = await actions.deleteWorkout(workout.id);
+    await expect(ctx.repos.workouts.getById(workout.id)).resolves.toBeUndefined();
+
+    await actions.restoreWorkout(deleted);
+    await expect(ctx.repos.workouts.getById(workout.id)).resolves.toBeDefined();
+    const sets = await ctx.repos.sets.listByWorkout(workout.id);
+    expect(sets).toHaveLength(1);
+    expect(sets[0]?.id).not.toBe(extra.id);
+  });
+});

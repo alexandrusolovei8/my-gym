@@ -1,0 +1,77 @@
+import { repositories, type Repositories } from '@/db';
+import type { Routine, UUID } from '@/db/types';
+import { groupSetsByExercise } from '@/lib/groupSets';
+import {
+  appendItem,
+  itemsFromWorkout,
+  moveItem,
+  removeItem,
+  updateItemTargets,
+} from '@/lib/routineItems';
+
+/** Routine use cases. Every item change is a transactional read-modify-write. */
+export function createRoutineActions(repos: Repositories) {
+  const changeItems = (routineId: UUID, change: (items: Routine['items']) => Routine['items']) =>
+    repos.routines.modify(routineId, (routine) => ({ items: change(routine.items) }));
+
+  return {
+    async createRoutine(name: string): Promise<Routine> {
+      return repos.routines.create({ name: name.trim(), items: [] });
+    },
+
+    async rename(routineId: UUID, name: string): Promise<void> {
+      const trimmed = name.trim();
+      if (trimmed === '') return;
+      await repos.routines.update(routineId, { name: trimmed });
+    },
+
+    async addExercise(routineId: UUID, exerciseId: UUID): Promise<void> {
+      await changeItems(routineId, (items) => appendItem(items, exerciseId));
+    },
+
+    async removeExercise(routineId: UUID, exerciseId: UUID): Promise<void> {
+      await changeItems(routineId, (items) => removeItem(items, exerciseId));
+    },
+
+    async moveExercise(routineId: UUID, exerciseId: UUID, direction: -1 | 1): Promise<void> {
+      await changeItems(routineId, (items) => moveItem(items, exerciseId, direction));
+    },
+
+    async stepTargetSets(routineId: UUID, exerciseId: UUID, delta: number): Promise<void> {
+      await changeItems(routineId, (items) => {
+        const current = items.find((item) => item.exerciseId === exerciseId);
+        const targetSets = (current?.targetSets ?? 1) + delta;
+        return updateItemTargets(items, exerciseId, { targetSets });
+      });
+    },
+
+    async setTargets(
+      routineId: UUID,
+      exerciseId: UUID,
+      targets: { targetSets?: number; targetReps?: string },
+    ): Promise<void> {
+      await changeItems(routineId, (items) => updateItemTargets(items, exerciseId, targets));
+    },
+
+    async deleteRoutine(routineId: UUID): Promise<void> {
+      await repos.routines.softDelete(routineId);
+    },
+
+    async restoreRoutine(routineId: UUID): Promise<void> {
+      await repos.routines.restore(routineId);
+    },
+
+    /** "Guardar como rutina": a new routine with the exercises of a workout. */
+    async createFromWorkout(workoutId: UUID, name: string): Promise<Routine> {
+      const sets = await repos.sets.listByWorkout(workoutId);
+      return repos.routines.create({
+        name: name.trim(),
+        items: itemsFromWorkout(groupSetsByExercise(sets)),
+      });
+    },
+  };
+}
+
+export type RoutineActions = ReturnType<typeof createRoutineActions>;
+
+export const routineActions = createRoutineActions(repositories);
