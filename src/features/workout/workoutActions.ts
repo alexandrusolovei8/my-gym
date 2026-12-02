@@ -1,8 +1,15 @@
 import { repositories, type Repositories } from '@/db';
 import type { Exercise, MuscleGroup, UUID, Workout, WorkoutSet } from '@/db/types';
-import { suggestNextSet } from '@/lib/prefill';
+import { suggestNextSet, type SetValues } from '@/lib/prefill';
+import { minRepsFromTarget } from '@/lib/routineItems';
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'type' | 'completed'>>;
+
+/** What `deleteWorkout` removed, so it can be undone exactly. */
+export interface DeletedWorkout {
+  workoutId: UUID;
+  setIds: UUID[];
+}
 
 export interface FinishOptions {
   /** Soft-delete the sets that were never marked as completed. */
@@ -25,6 +32,64 @@ export function createWorkoutActions(repos: Repositories) {
     async startWorkout(): Promise<Workout> {
       const current = await repos.workouts.getInProgress();
       return current ?? repos.workouts.create({ startedAt: Date.now() });
+    },
+
+    /**
+     * Starts a workout from a routine: its exercises in order, each with its
+     * target number of sets prefilled from the last session. If a workout is
+     * already in progress, that one is returned untouched.
+     */
+    async startFromRoutine(routineId: UUID): Promise<Workout> {
+      const current = await repos.workouts.getInProgress();
+      if (current) return current;
+
+      const routine = await repos.routines.getById(routineId);
+      if (!routine) throw new Error(`Routine ${routineId} not found`);
+
+      const workout = await repos.workouts.create({ startedAt: Date.now(), routineId });
+      const items = [...routine.items].sort((a, b) => a.order - b.order);
+      for (const item of items) {
+        const last = await repos.sets.getLastSession(item.exerciseId, {
+          excludeWorkoutId: workout.id,
+        });
+        // Without history, start from the routine's rep target (e.g. 8 for "8-12").
+        const fallback: SetValues[] = last
+          ? []
+          : [{ weightKg: 0, reps: minRepsFromTarget(item.targetReps) ?? 0 }];
+        const created: SetValues[] = [];
+        for (let order = 0; order < Math.max(1, item.targetSets ?? 1); order++) {
+          const values = suggestNextSet(last?.sets ?? fallback, created);
+          created.push(values);
+          await repos.sets.create({
+            workoutId: workout.id,
+            exerciseId: item.exerciseId,
+            order,
+            ...values,
+            type: 'normal',
+            completed: false,
+          });
+        }
+      }
+      return workout;
+    },
+
+    async updateNotes(workoutId: UUID, notes: string): Promise<void> {
+      const trimmed = notes.trim();
+      await repos.workouts.modify(workoutId, () => ({ notes: trimmed }));
+    },
+
+    /** Soft-deletes a workout and its sets. Returns what it removed for `restoreWorkout`. */
+    async deleteWorkout(workoutId: UUID): Promise<DeletedWorkout> {
+      const sets = await repos.sets.listByWorkout(workoutId);
+      await Promise.all(sets.map((set) => repos.sets.softDelete(set.id)));
+      await repos.workouts.softDelete(workoutId);
+      return { workoutId, setIds: sets.map((set) => set.id) };
+    },
+
+    /** Undoes `deleteWorkout` (sets deleted earlier one by one stay deleted). */
+    async restoreWorkout(deleted: DeletedWorkout): Promise<void> {
+      await repos.workouts.restore(deleted.workoutId);
+      await Promise.all(deleted.setIds.map((id) => repos.sets.restore(id)));
     },
 
     /** Adds a set to an exercise, prefilled from the last session or the previous set. */
@@ -97,9 +162,7 @@ export function createWorkoutActions(repos: Repositories) {
     },
 
     async discardWorkout(workoutId: UUID): Promise<void> {
-      const sets = await repos.sets.listByWorkout(workoutId);
-      await Promise.all(sets.map((set) => repos.sets.softDelete(set.id)));
-      await repos.workouts.softDelete(workoutId);
+      await this.deleteWorkout(workoutId);
     },
 
     async createCustomExercise(

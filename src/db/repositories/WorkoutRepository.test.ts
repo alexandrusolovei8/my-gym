@@ -35,3 +35,19 @@ describe('WorkoutRepository', () => {
     await expect(workouts.getInProgress()).resolves.toEqual(active);
   });
 });
+
+describe('WorkoutRepository.listFinished', () => {
+  it('returns only finished, active workouts, most recent first', async () => {
+    const ctx = createTestDb();
+    const { workouts } = ctx.repos;
+    const old = await workouts.create({ startedAt: 1000, endedAt: 2000 });
+    const recent = await workouts.create({ startedAt: 3000, endedAt: 4000 });
+    await workouts.create({ startedAt: 5000 });
+    const deleted = await workouts.create({ startedAt: 6000, endedAt: 7000 });
+    await workouts.softDelete(deleted.id);
+
+    const finished = await workouts.listFinished();
+    expect(finished.map((w) => w.id)).toEqual([recent.id, old.id]);
+    await ctx.dispose();
+  });
+});

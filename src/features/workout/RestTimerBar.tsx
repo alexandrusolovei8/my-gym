@@ -34,7 +34,7 @@ export function RestTimerBar() {
     'flex h-11 min-w-11 items-center justify-center rounded-lg bg-slate-800 px-2 text-sm font-semibold text-slate-100 active:bg-slate-700 focus-visible:outline-2 focus-visible:outline-emerald-400';
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <div className="border-t border-slate-800 bg-slate-950/95 backdrop-blur">
       <div className="mx-auto flex max-w-md items-center gap-2 px-3 py-2">
         <p className="flex-1 text-slate-300" role="timer" aria-label={strings.rest.remaining(time)}>
           {strings.rest.label}{' '}

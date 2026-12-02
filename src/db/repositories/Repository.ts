@@ -37,6 +37,12 @@ export class Repository<T extends BaseEntity> {
     return entity && isActive(entity) ? entity : undefined;
   }
 
+  /** Active entities with the given ids (missing or deleted ones are skipped). */
+  async getMany(ids: readonly UUID[]): Promise<T[]> {
+    const entities = await this.table.bulkGet([...ids]);
+    return entities.filter((entity): entity is T => entity !== undefined && isActive(entity));
+  }
+
   async getAll(): Promise<T[]> {
     return this.table.filter(isActive).toArray();
   }
@@ -54,6 +60,20 @@ export class Repository<T extends BaseEntity> {
       const next: T = { ...current, ...patch, updatedAt: this.clock() };
       await this.table.put(next);
       return next;
+    });
+  }
+
+  /**
+   * Read-modify-write inside a transaction: `change` receives the stored entity
+   * and returns the patch to apply. Safe against concurrent edits (fast taps).
+   */
+  async modify(id: UUID, change: (current: T) => EntityPatch<T>): Promise<T> {
+    return this.table.db.transaction('rw', this.table, async () => {
+      const current = await this.getById(id);
+      if (!current) {
+        throw new EntityNotFoundError(this.entityName, id);
+      }
+      return this.update(id, change(current));
     });
   }
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
-import type { UUID, WorkoutSet } from '@/db/types';
+import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
 import { strings } from '@/lib/strings';
 import { useExercise } from './hooks';
 import { LastSessionSummary } from './LastSessionSummary';
@@ -13,11 +13,22 @@ interface ExerciseCardProps {
   exerciseId: UUID;
   sets: WorkoutSet[];
   now: number;
+  /** `active`: live workout (rest timer, last time). `edit`: past workout. */
+  mode?: 'active' | 'edit';
+  /** Targets from the routine the workout was started from. */
+  target?: RoutineItem | undefined;
 }
 
 type Sheet = { kind: 'exercise' } | { kind: 'set'; set: WorkoutSet; index: number } | null;
 
-export function ExerciseCard({ workoutId, exerciseId, sets, now }: ExerciseCardProps) {
+export function ExerciseCard({
+  workoutId,
+  exerciseId,
+  sets,
+  now,
+  mode = 'active',
+  target,
+}: ExerciseCardProps) {
   const exercise = useExercise(exerciseId);
   const [sheet, setSheet] = useState<Sheet>(null);
   const closeSheet = useCallback(() => {
@@ -31,7 +42,18 @@ export function ExerciseCard({ workoutId, exerciseId, sets, now }: ExerciseCardP
       <header className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-slate-100">{name}</h2>
-          <LastSessionSummary exerciseId={exerciseId} workoutId={workoutId} now={now} />
+          {target?.targetSets !== undefined && (
+            <p className="text-sm text-sky-300">
+              {strings.workout.target(
+                target.targetReps
+                  ? `${String(target.targetSets)} × ${target.targetReps}`
+                  : String(target.targetSets),
+              )}
+            </p>
+          )}
+          {mode === 'active' && (
+            <LastSessionSummary exerciseId={exerciseId} workoutId={workoutId} now={now} />
+          )}
         </div>
         <button
           type="button"
@@ -60,6 +82,7 @@ export function ExerciseCard({ workoutId, exerciseId, sets, now }: ExerciseCardP
             key={set.id}
             set={set}
             index={position + 1}
+            startsRestTimer={mode === 'active'}
             onOpenActions={(selected, index) => {
               setSheet({ kind: 'set', set: selected, index });
             }}

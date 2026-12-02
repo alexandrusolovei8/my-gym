@@ -44,6 +44,16 @@ export class WorkoutSetRepository extends Repository<WorkoutSet> {
     });
   }
 
+  /** Active sets of several workouts in a single query (for history lists). */
+  async listByWorkouts(workoutIds: readonly UUID[]): Promise<WorkoutSet[]> {
+    if (workoutIds.length === 0) return [];
+    return this.table
+      .where('workoutId')
+      .anyOf([...workoutIds])
+      .filter(isActive)
+      .toArray();
+  }
+
   /** Active sets of a workout ordered by `order`. */
   async listByWorkout(workoutId: UUID): Promise<WorkoutSet[]> {
     return this.table
