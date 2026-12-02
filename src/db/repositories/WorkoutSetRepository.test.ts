@@ -100,3 +100,30 @@ describe('WorkoutSetRepository', () => {
     });
   });
 });
+
+describe('WorkoutSetRepository.increment', () => {
+  it('applies concurrent increments without losing any', async () => {
+    const ctx = createTestDb();
+    const workout = await ctx.repos.workouts.create({ startedAt: 1 });
+    const set = await ctx.repos.sets.create({
+      workoutId: workout.id,
+      exerciseId: 'ex',
+      order: 0,
+      weightKg: 60,
+      reps: 0,
+      type: 'normal',
+      completed: false,
+    });
+
+    await Promise.all([
+      ctx.repos.sets.increment(set.id, 'weightKg', 2.5),
+      ctx.repos.sets.increment(set.id, 'weightKg', 2.5),
+      ctx.repos.sets.increment(set.id, 'weightKg', 2.5),
+      ctx.repos.sets.increment(set.id, 'reps', -1),
+    ]);
+
+    const stored = await ctx.repos.sets.getById(set.id);
+    expect(stored).toMatchObject({ weightKg: 67.5, reps: 0 });
+    await ctx.dispose();
+  });
+});

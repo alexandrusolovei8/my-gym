@@ -12,5 +12,5 @@ export async function initDatabase(): Promise<void> {
 }
 
 export { GymLogDB } from './database';
-export { createRepositories } from './repositories';
+export { createRepositories, type Repositories } from './repositories';
 export type * from './types';

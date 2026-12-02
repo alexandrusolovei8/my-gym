@@ -1,5 +1,7 @@
 import Dexie, { type Table } from 'dexie';
+import { stepValue } from '@/lib/math';
 import type { Clock } from '../clock';
+import { EntityNotFoundError } from '../errors';
 import type { UUID, Workout, WorkoutSet } from '../types';
 import { isActive, Repository } from './Repository';
 
@@ -21,6 +23,25 @@ export class WorkoutSetRepository extends Repository<WorkoutSet> {
     clock?: Clock,
   ) {
     super(table, 'WorkoutSet', clock);
+  }
+
+  /**
+   * Adds `delta` to a numeric field reading the stored value inside a
+   * transaction, so fast repeated taps never overwrite each other.
+   */
+  async increment(
+    id: UUID,
+    field: 'weightKg' | 'reps',
+    delta: number,
+    min = 0,
+  ): Promise<WorkoutSet> {
+    return this.table.db.transaction('rw', this.table, async () => {
+      const current = await this.getById(id);
+      if (!current) {
+        throw new EntityNotFoundError('WorkoutSet', id);
+      }
+      return this.update(id, { [field]: stepValue(current[field], delta, min) });
+    });
   }
 
   /** Active sets of a workout ordered by `order`. */
