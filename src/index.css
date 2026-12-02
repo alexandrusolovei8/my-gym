@@ -1,3 +1,11 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    @apply bg-slate-950 text-slate-100 antialiased;
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
