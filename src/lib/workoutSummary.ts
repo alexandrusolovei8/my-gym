@@ -1,0 +1,38 @@
+import type { SetType } from '@/db/types';
+import { roundTo2 } from './math';
+
+export interface SummarySet {
+  exerciseId: string;
+  weightKg: number;
+  reps: number;
+  type: SetType;
+  completed: boolean;
+}
+
+export interface WorkoutSummary {
+  durationMs: number;
+  exerciseCount: number;
+  completedSets: number;
+  incompleteSets: number;
+  /** Sum of weight × reps of completed working sets (warm-ups excluded). */
+  volumeKg: number;
+}
+
+export function summarizeWorkout(
+  startedAt: number,
+  endedAt: number,
+  sets: readonly SummarySet[],
+): WorkoutSummary {
+  const completed = sets.filter((set) => set.completed);
+  const volumeKg = completed
+    .filter((set) => set.type !== 'warmup')
+    .reduce((total, set) => total + set.weightKg * set.reps, 0);
+
+  return {
+    durationMs: Math.max(0, endedAt - startedAt),
+    exerciseCount: new Set(sets.map((set) => set.exerciseId)).size,
+    completedSets: completed.length,
+    incompleteSets: sets.length - completed.length,
+    volumeKg: roundTo2(volumeKg),
+  };
+}
