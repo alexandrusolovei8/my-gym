@@ -37,7 +37,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // The manifest is added by the plugin itself; listing it here too would duplicate it.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         // Client-side routes (e.g. /history/123) are served by the SPA shell offline.
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
