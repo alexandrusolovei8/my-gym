@@ -80,7 +80,7 @@ describe('routines and history flow', () => {
     await waitFor(() => {
       expect(
         within(detailBench).getByRole('textbox', { name: 'Repeticiones de la serie 1' }),
-      ).toHaveValue('1');
+      ).toHaveValue('9');
     });
     // Editing a past workout never starts the rest timer.
     await user.click(within(detailBench).getByRole('button', { name: 'Desmarcar la serie 1' }));

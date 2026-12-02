@@ -2,6 +2,7 @@ import type { RoutineItem } from '@/db/types';
 import {
   appendItem,
   itemsFromWorkout,
+  minRepsFromTarget,
   moveItem,
   normalizeOrder,
   removeItem,
@@ -76,5 +77,14 @@ describe('itemsFromWorkout', () => {
       { exerciseId: 'bench', order: 0, targetSets: 3, targetReps: '6-8' },
       { exerciseId: 'row', order: 1, targetSets: 1 },
     ]);
+  });
+});
+
+describe('minRepsFromTarget', () => {
+  it('takes the first number of the target', () => {
+    expect(minRepsFromTarget('8-12')).toBe(8);
+    expect(minRepsFromTarget('10')).toBe(10);
+    expect(minRepsFromTarget('AMRAP')).toBeUndefined();
+    expect(minRepsFromTarget(undefined)).toBeUndefined();
   });
 });

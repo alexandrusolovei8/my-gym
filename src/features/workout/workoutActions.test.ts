@@ -160,7 +160,7 @@ describe('workoutActions (routines, notes and undo)', () => {
     const routine = await ctx.repos.routines.create({
       name: 'Tirón',
       items: [
-        { exerciseId: 'curl', order: 1, targetSets: 1 },
+        { exerciseId: 'curl', order: 1, targetSets: 1, targetReps: '10-12' },
         { exerciseId: 'row', order: 0, targetSets: 2 },
       ],
     });
@@ -173,7 +173,7 @@ describe('workoutActions (routines, notes and undo)', () => {
     expect(sorted.map((s) => [s.exerciseId, s.order, s.weightKg, s.reps])).toEqual([
       ['row', 0, 70, 10],
       ['row', 1, 70, 10],
-      ['curl', 0, 0, 0],
+      ['curl', 0, 0, 10],
     ]);
   });
 

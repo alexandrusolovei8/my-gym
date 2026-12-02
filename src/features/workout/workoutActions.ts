@@ -1,6 +1,7 @@
 import { repositories, type Repositories } from '@/db';
 import type { Exercise, MuscleGroup, UUID, Workout, WorkoutSet } from '@/db/types';
 import { suggestNextSet, type SetValues } from '@/lib/prefill';
+import { minRepsFromTarget } from '@/lib/routineItems';
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'type' | 'completed'>>;
 
@@ -51,9 +52,13 @@ export function createWorkoutActions(repos: Repositories) {
         const last = await repos.sets.getLastSession(item.exerciseId, {
           excludeWorkoutId: workout.id,
         });
+        // Without history, start from the routine's rep target (e.g. 8 for "8-12").
+        const fallback: SetValues[] = last
+          ? []
+          : [{ weightKg: 0, reps: minRepsFromTarget(item.targetReps) ?? 0 }];
         const created: SetValues[] = [];
         for (let order = 0; order < Math.max(1, item.targetSets ?? 1); order++) {
-          const values = suggestNextSet(last?.sets ?? [], created);
+          const values = suggestNextSet(last?.sets ?? fallback, created);
           created.push(values);
           await repos.sets.create({
             workoutId: workout.id,

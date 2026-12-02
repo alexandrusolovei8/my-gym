@@ -59,6 +59,12 @@ export function updateItemTargets(
   });
 }
 
+/** First number of a rep target: "8-12" -> 8, "10" -> 10, "AMRAP" -> undefined. */
+export function minRepsFromTarget(target: string | undefined): number | undefined {
+  const match = target?.match(/\d+/);
+  return match ? Number(match[0]) : undefined;
+}
+
 /** "8" when every rep count is the same, "6-10" otherwise, undefined without sets. */
 export function repRange(reps: readonly number[]): string | undefined {
   if (reps.length === 0) return undefined;
