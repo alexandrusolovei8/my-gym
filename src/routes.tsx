@@ -3,6 +3,9 @@ import { AddExercisePage } from './pages/AddExercisePage';
 import { HistoryAddExercisePage } from './pages/HistoryAddExercisePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
+import { RoutineAddExercisePage } from './pages/RoutineAddExercisePage';
+import { RoutineEditorPage } from './pages/RoutineEditorPage';
+import { RoutinesPage } from './pages/RoutinesPage';
 import { RootLayout, type RouteHandle } from './pages/RootLayout';
 import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
 import { WorkoutPage } from './pages/WorkoutPage';
@@ -19,6 +22,9 @@ export const routes: RouteObject[] = [
       { path: '/history', element: <HistoryPage />, handle: withTabs },
       { path: '/history/:workoutId', element: <WorkoutDetailPage /> },
       { path: '/history/:workoutId/add', element: <HistoryAddExercisePage /> },
+      { path: '/routines', element: <RoutinesPage />, handle: withTabs },
+      { path: '/routines/:routineId', element: <RoutineEditorPage /> },
+      { path: '/routines/:routineId/add', element: <RoutineAddExercisePage /> },
     ],
   },
 ];
