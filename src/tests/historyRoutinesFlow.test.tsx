@@ -60,7 +60,10 @@ describe('routines and history flow', () => {
     const row = await screen.findByRole('region', { name: 'Remo con barra' });
     expect(within(row).getAllByRole('listitem')).toHaveLength(3);
 
-    await user.click(within(bench).getByRole('button', { name: 'Marcar la serie 1 como hecha' }));
+    await user.click(
+      await within(bench).findByRole('button', { name: 'Marcar la serie 1 como hecha' }),
+    );
+    await within(bench).findByRole('button', { name: 'Desmarcar la serie 1' });
     await user.click(screen.getByRole('button', { name: 'Terminar' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(
@@ -85,8 +88,9 @@ describe('routines and history flow', () => {
     // Editing a past workout never starts the rest timer.
     await user.click(within(detailBench).getByRole('button', { name: 'Desmarcar la serie 1' }));
     await user.click(
-      within(detailBench).getByRole('button', { name: 'Marcar la serie 1 como hecha' }),
+      await within(detailBench).findByRole('button', { name: 'Marcar la serie 1 como hecha' }),
     );
+    await within(detailBench).findByRole('button', { name: 'Desmarcar la serie 1' });
     expect(useRestTimerStore.getState().endsAt).toBeNull();
 
     // Save it as a routine: opens the editor of the new routine.
