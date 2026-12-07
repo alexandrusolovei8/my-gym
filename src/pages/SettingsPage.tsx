@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { PageHeader } from '@/components/PageHeader';
+import { Segmented } from '@/components/Segmented';
 import { useToastStore } from '@/components/toastStore';
 import { db } from '@/db';
 import {
@@ -14,9 +15,12 @@ import {
 } from '@/db/backup/backup';
 import type { Backup } from '@/db/backup/schema';
 import { datedFilename, downloadText } from '@/features/settings/download';
+import { usePreferencesStore } from '@/features/settings/preferencesStore';
+import { useDemoData } from '@/features/settings/useDemoData';
 import { useStorageStatus } from '@/features/settings/useStorageStatus';
 import { formatBytes } from '@/lib/bytes';
 import { strings } from '@/lib/strings';
+import { WEIGHT_UNITS } from '@/lib/units';
 
 const REPOSITORY_URL = 'https://github.com/alexandrusolovei8/my-gym';
 
@@ -28,6 +32,9 @@ interface PendingImport {
 export function SettingsPage() {
   const showToast = useToastStore((state) => state.show);
   const storage = useStorageStatus();
+  const demo = useDemoData();
+  const weightUnit = usePreferencesStore((state) => state.weightUnit);
+  const setWeightUnit = usePreferencesStore((state) => state.setWeightUnit);
   const fileInput = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingImport | null>(null);
@@ -42,7 +49,11 @@ export function SettingsPage() {
   };
 
   const exportCsv = async () => {
-    downloadText(datedFilename('gymlog-series', 'csv'), await exportSetsCsv(db), 'text/csv');
+    downloadText(
+      datedFilename('gymlog-series', 'csv'),
+      await exportSetsCsv(db, weightUnit),
+      'text/csv',
+    );
     showToast({ message: strings.settings.exported });
   };
 
@@ -74,6 +85,23 @@ export function SettingsPage() {
     <div className="mx-auto min-h-dvh max-w-md pb-28">
       <PageHeader title={strings.settings.title} backTo="/" />
       <main className="flex flex-col gap-6 p-3">
+        <section aria-labelledby="settings-units" className="flex flex-col gap-2">
+          <h2
+            id="settings-units"
+            className="text-sm font-semibold tracking-wide text-slate-400 uppercase"
+          >
+            {strings.settings.units}
+          </h2>
+          <Segmented
+            label={strings.settings.weightUnit}
+            options={WEIGHT_UNITS}
+            value={weightUnit}
+            onChange={setWeightUnit}
+            format={(unit) => unit}
+          />
+          <p className="text-sm text-slate-400">{strings.settings.weightUnitHint}</p>
+        </section>
+
         <section aria-labelledby="settings-data" className="flex flex-col gap-2">
           <h2
             id="settings-data"
@@ -118,6 +146,42 @@ export function SettingsPage() {
               <p className="font-semibold">{strings.settings.importError}</p>
               <p className="whitespace-pre-line">{importError}</p>
             </div>
+          )}
+        </section>
+
+        <section aria-labelledby="settings-demo" className="flex flex-col gap-2">
+          <h2
+            id="settings-demo"
+            className="text-sm font-semibold tracking-wide text-slate-400 uppercase"
+          >
+            {strings.settings.demo}
+          </h2>
+          <p className="text-sm text-slate-400">{strings.settings.demoHint}</p>
+          {demo.loaded === true && (
+            <Button
+              variant="secondary"
+              block
+              onClick={() =>
+                void demo.remove().then(() => {
+                  showToast({ message: strings.settings.demoRemoved });
+                })
+              }
+            >
+              {strings.settings.demoRemove}
+            </Button>
+          )}
+          {demo.loaded === false && (
+            <Button
+              variant="secondary"
+              block
+              onClick={() =>
+                void demo.load().then(() => {
+                  showToast({ message: strings.settings.demoLoaded });
+                })
+              }
+            >
+              {strings.settings.demoLoad}
+            </Button>
           )}
         </section>
 

@@ -1,3 +1,4 @@
+import { toDisplayWeight, type WeightUnit } from '@/lib/units';
 import type { Table } from 'dexie';
 import { dayKey } from '@/lib/calendar';
 import { toCsv } from '@/lib/csv';
@@ -135,22 +136,26 @@ export async function importBackup(db: GymLogDB, backup: Backup): Promise<Import
   }));
 }
 
-export const SETS_CSV_HEADER = [
-  'fecha',
-  'entrenamiento_id',
-  'ejercicio',
-  'grupo_muscular',
-  'serie',
-  'peso_kg',
-  'reps',
-  'rpe',
-  'tipo',
-  'completada',
-  '1rm_estimado_kg',
-] as const;
+export const setsCsvHeader = (unit: WeightUnit) =>
+  [
+    'fecha',
+    'entrenamiento_id',
+    'ejercicio',
+    'grupo_muscular',
+    'serie',
+    `peso_${unit}`,
+    'reps',
+    'rpe',
+    'tipo',
+    'completada',
+    `1rm_estimado_${unit}`,
+  ] as const;
 
-/** One row per set of every finished workout, oldest first. Weights in kg with a dot decimal. */
-export async function exportSetsCsv(db: GymLogDB): Promise<string> {
+/**
+ * One row per set of every finished workout, oldest first. Weights in the
+ * chosen unit (column names say which) with a dot decimal.
+ */
+export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Promise<string> {
   const [workouts, sets, exercises] = await Promise.all([
     db.workouts.toArray(),
     db.sets.toArray(),
@@ -172,15 +177,15 @@ export async function exportSetsCsv(db: GymLogDB): Promise<string> {
           exercise?.name ?? set.exerciseId,
           exercise?.muscleGroup ?? '',
           index + 1,
-          set.weightKg,
+          toDisplayWeight(set.weightKg, unit),
           set.reps,
           set.rpe,
           set.type,
           set.completed,
-          estimateOneRepMax(set.weightKg, set.reps),
+          toDisplayWeight(estimateOneRepMax(set.weightKg, set.reps), unit),
         ];
       }),
     ),
   );
-  return toCsv(SETS_CSV_HEADER, rows);
+  return toCsv(setsCsvHeader(unit), rows);
 }

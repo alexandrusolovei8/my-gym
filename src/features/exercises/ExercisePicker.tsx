@@ -62,7 +62,7 @@ export function ExercisePicker({ backTo, addedIds, onPick }: ExercisePickerProps
             type="search"
             aria-label={strings.exercisePicker.searchLabel}
             placeholder={strings.exercisePicker.searchPlaceholder}
-            className="min-h-11 w-full rounded-xl bg-slate-800 px-4 text-base text-slate-100 placeholder:text-slate-500 focus:outline-2 focus:outline-emerald-400"
+            className="min-h-11 w-full rounded-xl bg-slate-800 px-4 text-base text-slate-100 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-400"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -120,7 +120,7 @@ export function ExercisePicker({ backTo, addedIds, onPick }: ExercisePickerProps
                       onClick={() => void pick(exercise.id)}
                     >
                       <span className="text-slate-100">{exercise.name}</span>
-                      <span className="shrink-0 text-sm text-slate-500">
+                      <span className="shrink-0 text-sm text-slate-400">
                         {isAdded
                           ? `✓ ${strings.exercisePicker.alreadyAdded}`
                           : strings.equipment[exercise.equipment]}

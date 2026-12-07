@@ -59,7 +59,7 @@ export function MonthCalendar({ workoutTimes, now }: MonthCalendarProps) {
         </button>
       </div>
       <div
-        className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500"
+        className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400"
         aria-hidden="true"
       >
         {strings.progress.weekdays.map((day) => (

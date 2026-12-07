@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
+import { usePreferencesStore } from '@/features/settings/preferencesStore';
 import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
 import { useExercise } from './hooks';
@@ -34,6 +35,7 @@ export function ExerciseCard({
   liveRecords,
 }: ExerciseCardProps) {
   const exercise = useExercise(exerciseId);
+  const unit = usePreferencesStore((state) => state.weightUnit);
   const [sheet, setSheet] = useState<Sheet>(null);
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -72,11 +74,11 @@ export function ExerciseCard({
       </header>
 
       <div
-        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-500 uppercase"
+        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-400 uppercase"
         aria-hidden="true"
       >
         <span>#</span>
-        <span>{strings.workout.columns.weight}</span>
+        <span>{unit}</span>
         <span>{strings.workout.columns.reps}</span>
         <span>✓</span>
       </div>

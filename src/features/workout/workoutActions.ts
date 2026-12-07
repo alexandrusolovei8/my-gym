@@ -2,6 +2,7 @@ import { repositories, type Repositories } from '@/db';
 import type { Exercise, MuscleGroup, UUID, Workout, WorkoutSet } from '@/db/types';
 import { suggestNextSet, type SetValues } from '@/lib/prefill';
 import { minRepsFromTarget } from '@/lib/routineItems';
+import { stepWeightKg, type WeightUnit } from '@/lib/units';
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'type' | 'completed'>>;
 
@@ -118,8 +119,16 @@ export function createWorkoutActions(repos: Repositories) {
     },
 
     /** Relative change from a stepper button (+/-), safe against fast repeated taps. */
-    async stepSet(setId: UUID, field: 'weightKg' | 'reps', delta: number): Promise<WorkoutSet> {
-      return repos.sets.increment(setId, field, delta);
+    /** Adds ±delta reps atomically, so fast taps are never lost. */
+    async stepReps(setId: UUID, delta: number): Promise<WorkoutSet> {
+      return repos.sets.increment(setId, 'reps', delta);
+    },
+
+    /** Adds ±delta in the display unit (2,5 kg or 5 lb) atomically; stored in kg. */
+    async stepWeight(setId: UUID, delta: number, unit: WeightUnit): Promise<WorkoutSet> {
+      return repos.sets.modify(setId, (current) => ({
+        weightKg: stepWeightKg(current.weightKg, delta, unit),
+      }));
     },
 
     async updateSet(setId: UUID, patch: SetPatch): Promise<WorkoutSet> {

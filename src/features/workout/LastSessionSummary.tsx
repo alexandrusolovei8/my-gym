@@ -1,5 +1,6 @@
 import type { UUID } from '@/db/types';
-import { formatDaysAgo, formatWeight } from '@/lib/format';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
+import { formatDaysAgo } from '@/lib/format';
 import { strings } from '@/lib/strings';
 import { useLastSession } from './hooks';
 
@@ -12,17 +13,18 @@ interface LastSessionSummaryProps {
 /** "Última vez (hace 4 días): 60×8 · 62,5×6". */
 export function LastSessionSummary({ exerciseId, workoutId, now }: LastSessionSummaryProps) {
   const last = useLastSession(exerciseId, workoutId);
+  const weight = useWeightFormat();
 
   if (last === undefined) return null;
   if (last === null) {
-    return <p className="text-sm text-slate-500">{strings.workout.firstTime}</p>;
+    return <p className="text-sm text-slate-400">{strings.workout.firstTime}</p>;
   }
 
   return (
     <p className="text-sm text-slate-400">
       {strings.workout.lastTime(formatDaysAgo(last.workout.startedAt, now))}{' '}
       <span className="font-medium text-slate-300 tabular-nums">
-        {last.sets.map((set) => `${formatWeight(set.weightKg)}×${String(set.reps)}`).join(' · ')}
+        {last.sets.map((set) => `${weight.number(set.weightKg)}×${String(set.reps)}`).join(' · ')}
       </span>
     </p>
   );
