@@ -47,7 +47,7 @@ export function ExerciseProgressPage() {
                   {record ? weight.withUnit(record.value) : '—'}
                 </dd>
                 {record && (
-                  <dd className="text-xs text-slate-500">
+                  <dd className="text-xs text-slate-400">
                     {strings.progress.recordDetail(weight.withUnit(record.weightKg), record.reps)}
                     {kind === 'oneRepMax' && !isReliableEstimate(record.reps) && (
                       <span title={strings.progress.unreliable}> *</span>
@@ -76,12 +76,16 @@ export function ExerciseProgressPage() {
           ) : (
             <>
               <div aria-hidden="true">
-                <Suspense fallback={<div className="h-60 animate-pulse rounded-xl bg-slate-800" />}>
+                <Suspense
+                  fallback={
+                    <div className="h-60 rounded-xl bg-slate-800 motion-safe:animate-pulse" />
+                  }
+                >
                   <ProgressChart points={points} metric={metric} unit={weight.unit} />
                 </Suspense>
               </div>
               {points.length < 2 && (
-                <p className="px-2 pb-2 text-center text-sm text-slate-500">
+                <p className="px-2 pb-2 text-center text-sm text-slate-400">
                   {strings.progress.notEnoughData}
                 </p>
               )}
@@ -122,7 +126,7 @@ export function ExerciseProgressPage() {
             {strings.progress.history}
           </h2>
           {events.length === 0 ? (
-            <p className="text-sm text-slate-500">{strings.progress.noRecords}</p>
+            <p className="text-sm text-slate-400">{strings.progress.noRecords}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-slate-800 rounded-xl bg-slate-900">
               {events.map((event) => (
@@ -136,7 +140,7 @@ export function ExerciseProgressPage() {
                       {weight.withUnit(event.value)}
                     </span>
                   </span>
-                  <span className="text-slate-500">{formatShortDate(event.performedAt)}</span>
+                  <span className="text-slate-400">{formatShortDate(event.performedAt)}</span>
                 </li>
               ))}
             </ul>

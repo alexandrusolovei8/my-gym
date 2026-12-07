@@ -74,7 +74,7 @@ export function ExerciseCard({
       </header>
 
       <div
-        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-500 uppercase"
+        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-400 uppercase"
         aria-hidden="true"
       >
         <span>#</span>

@@ -17,7 +17,7 @@ export function LastSessionSummary({ exerciseId, workoutId, now }: LastSessionSu
 
   if (last === undefined) return null;
   if (last === null) {
-    return <p className="text-sm text-slate-500">{strings.workout.firstTime}</p>;
+    return <p className="text-sm text-slate-400">{strings.workout.firstTime}</p>;
   }
 
   return (

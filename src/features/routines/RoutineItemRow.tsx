@@ -51,7 +51,7 @@ export function RoutineItemRow({ routineId, item, isFirst, isLast }: RoutineItem
       </div>
       <div className="mt-2 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-end gap-3">
         <div>
-          <p className="mb-1 text-xs font-medium text-slate-500 uppercase" aria-hidden="true">
+          <p className="mb-1 text-xs font-medium text-slate-400 uppercase" aria-hidden="true">
             {strings.routines.targetSets}
           </p>
           <NumberStepper
@@ -67,7 +67,7 @@ export function RoutineItemRow({ routineId, item, isFirst, isLast }: RoutineItem
             }
           />
         </div>
-        <label className="flex flex-col text-xs font-medium text-slate-500 uppercase">
+        <label className="flex flex-col text-xs font-medium text-slate-400 uppercase">
           <span className="mb-1">{strings.routines.targetReps}</span>
           <input
             key={item.targetReps ?? ''}

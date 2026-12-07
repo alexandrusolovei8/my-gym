@@ -60,7 +60,7 @@ export function ProgressPage() {
                 {strings.progress.recentRecords}
               </h2>
               {overview.recentRecords.length === 0 ? (
-                <p className="text-sm text-slate-500">{strings.progress.noRecords}</p>
+                <p className="text-sm text-slate-400">{strings.progress.noRecords}</p>
               ) : (
                 <ul className="flex flex-col gap-2">
                   {overview.recentRecords.map((record) => (
@@ -79,7 +79,7 @@ export function ProgressPage() {
                           ({strings.progress.recordPrevious(weight.withUnit(record.previous))})
                         </p>
                       </div>
-                      <span className="shrink-0 text-sm text-slate-500">
+                      <span className="shrink-0 text-sm text-slate-400">
                         {formatShortDate(record.performedAt)}
                       </span>
                     </li>
@@ -113,7 +113,7 @@ export function ProgressPage() {
                           )}
                         </span>
                       </span>
-                      <span aria-hidden="true" className="text-slate-500">
+                      <span aria-hidden="true" className="text-slate-400">
                         ›
                       </span>
                     </Link>

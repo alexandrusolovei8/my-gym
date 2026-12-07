@@ -89,7 +89,7 @@ export function HomePage() {
               <Button variant="ghost" block onClick={() => void tryDemo()}>
                 {strings.home.tryDemo}
               </Button>
-              <p className="text-sm text-slate-500">{strings.home.tryDemoHint}</p>
+              <p className="text-sm text-slate-400">{strings.home.tryDemoHint}</p>
             </div>
           )}
         </div>

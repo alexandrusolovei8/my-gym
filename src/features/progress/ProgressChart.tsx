@@ -31,7 +31,11 @@ export default function ProgressChart({ points, metric, unit }: ProgressChartPro
   }));
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
+      <LineChart
+        data={data}
+        accessibilityLayer={false}
+        margin={{ top: 8, right: 12, bottom: 0, left: -8 }}
+      >
         <CartesianGrid stroke="#1e293b" vertical={false} />
         <XAxis
           dataKey="performedAt"

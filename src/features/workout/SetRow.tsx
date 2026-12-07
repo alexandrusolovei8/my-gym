@@ -92,7 +92,7 @@ export function SetRow({
         aria-label={
           set.completed ? strings.workout.markUndone(index) : strings.workout.markDone(index)
         }
-        className={`flex size-11 items-center justify-center rounded-lg text-xl font-bold focus-visible:outline-2 focus-visible:outline-emerald-400 ${set.completed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'}`}
+        className={`flex size-11 items-center justify-center rounded-lg text-xl font-bold focus-visible:outline-2 focus-visible:outline-emerald-400 ${set.completed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}`}
         onClick={() => void toggleCompleted()}
       >
         ✓
