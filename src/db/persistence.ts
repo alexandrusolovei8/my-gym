@@ -26,6 +26,14 @@ export function ensurePersistentStorage(
   return pending;
 }
 
+/** Asks again (e.g. from a "protect my data" button), ignoring the cached answer. */
+export function requestPersistentStorage(
+  storage?: Partial<Pick<StorageManager, 'persist' | 'persisted'>>,
+): Promise<PersistenceResult> {
+  pending = undefined;
+  return ensurePersistentStorage(storage);
+}
+
 /** Test helper: forget the cached answer. */
 export function resetPersistentStorageRequest(): void {
   pending = undefined;

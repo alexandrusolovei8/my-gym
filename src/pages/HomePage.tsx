@@ -1,5 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { GearIcon } from '@/components/icons';
 import { ensurePersistentStorage } from '@/db/persistence';
 import { useRoutines } from '@/features/routines/hooks';
 import { useStartRoutine } from '@/features/routines/useStartRoutine';
@@ -25,7 +26,14 @@ export function HomePage() {
   const startable = routines?.filter((routine) => routine.items.length > 0) ?? [];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-between gap-8 p-6 pb-40">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-between gap-8 p-6 pb-40">
+      <Link
+        to="/settings"
+        aria-label={strings.settings.open}
+        className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-400"
+      >
+        <GearIcon />
+      </Link>
       <header className="pt-12 text-center">
         <h1 className="text-4xl font-bold tracking-tight text-slate-100">{strings.appName}</h1>
         <p className="mt-2 text-lg text-slate-400">{strings.tagline}</p>
