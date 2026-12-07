@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useLiveRecords } from '@/features/progress/hooks';
 import { useRoutine } from '@/features/routines/hooks';
 import { ExerciseCard } from '@/features/workout/ExerciseCard';
 import { FinishWorkoutSheet } from '@/features/workout/FinishWorkoutSheet';
@@ -16,6 +17,7 @@ export function WorkoutPage() {
   const workout = useActiveWorkout();
   const sets = useWorkoutSets(workout?.id);
   const routine = useRoutine(workout?.routineId);
+  const liveRecords = useLiveRecords(workout?.id);
   const now = useNow(1000);
   const stopRest = useRestTimerStore((state) => state.stop);
   const [finishing, setFinishing] = useState(false);
@@ -70,6 +72,7 @@ export function WorkoutPage() {
             sets={group.sets}
             now={now}
             target={routine?.items.find((item) => item.exerciseId === group.exerciseId)}
+            liveRecords={liveRecords}
           />
         ))}
         <Link
