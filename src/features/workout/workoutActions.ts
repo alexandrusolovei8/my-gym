@@ -155,6 +155,11 @@ export function createWorkoutActions(repos: Repositories) {
       await repos.sets.softDelete(setId);
     },
 
+    /** Undo for `deleteSet`. */
+    async restoreSet(setId: UUID): Promise<void> {
+      await repos.sets.restore(setId);
+    },
+
     async removeExercise(workoutId: UUID, exerciseId: UUID): Promise<void> {
       const sets = await setsOfExercise(workoutId, exerciseId);
       await Promise.all(sets.map((set) => repos.sets.softDelete(set.id)));
@@ -167,7 +172,18 @@ export function createWorkoutActions(repos: Repositories) {
           sets.filter((set) => !set.completed).map((set) => repos.sets.softDelete(set.id)),
         );
       }
-      await repos.workouts.update(workoutId, { endedAt: Date.now() });
+      // A pause still open at the end is not training time.
+      const now = Date.now();
+      await repos.workouts.resume(workoutId, now);
+      await repos.workouts.update(workoutId, { endedAt: now });
+    },
+
+    async pauseWorkout(workoutId: UUID): Promise<Workout> {
+      return repos.workouts.pause(workoutId, Date.now());
+    },
+
+    async resumeWorkout(workoutId: UUID): Promise<Workout> {
+      return repos.workouts.resume(workoutId, Date.now());
     },
 
     async discardWorkout(workoutId: UUID): Promise<void> {

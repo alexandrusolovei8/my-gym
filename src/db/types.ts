@@ -64,6 +64,10 @@ export interface Workout extends BaseEntity {
   routineId?: UUID;
   startedAt: number;
   endedAt?: number;
+  /** Start of the current pause, while the workout is paused. */
+  pausedAt?: number;
+  /** Total length of finished pauses; not counted as training time. */
+  pausedMs?: number;
   notes?: string;
   bodyweightKg?: number;
 }

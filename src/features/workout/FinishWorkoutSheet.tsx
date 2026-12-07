@@ -2,6 +2,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import type { Workout, WorkoutSet } from '@/db/types';
 import { strings } from '@/lib/strings';
+import { activeDurationMs } from '@/lib/workoutTime';
 import { summarizeWorkout } from '@/lib/workoutSummary';
 import { WorkoutStats } from './WorkoutStats';
 
@@ -24,7 +25,7 @@ export function FinishWorkoutSheet({
   onFinish,
   onDiscard,
 }: FinishWorkoutSheetProps) {
-  const summary = summarizeWorkout(workout.startedAt, now, sets);
+  const summary = summarizeWorkout(activeDurationMs(workout, now), sets);
 
   return (
     <BottomSheet open={open} title={strings.finish.title} onClose={onClose}>

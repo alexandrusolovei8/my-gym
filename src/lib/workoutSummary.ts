@@ -18,18 +18,15 @@ export interface WorkoutSummary {
   volumeKg: number;
 }
 
-export function summarizeWorkout(
-  startedAt: number,
-  endedAt: number,
-  sets: readonly SummarySet[],
-): WorkoutSummary {
+/** @param durationMs training time, pauses excluded (see `activeDurationMs`). */
+export function summarizeWorkout(durationMs: number, sets: readonly SummarySet[]): WorkoutSummary {
   const completed = sets.filter((set) => set.completed);
   const volumeKg = completed
     .filter((set) => set.type !== 'warmup')
     .reduce((total, set) => total + set.weightKg * set.reps, 0);
 
   return {
-    durationMs: Math.max(0, endedAt - startedAt),
+    durationMs: Math.max(0, durationMs),
     exerciseCount: new Set(sets.map((set) => set.exerciseId)).size,
     completedSets: completed.length,
     incompleteSets: sets.length - completed.length,
