@@ -2,6 +2,7 @@ import { NumberStepper } from '@/components/NumberStepper';
 import type { WorkoutSet } from '@/db/types';
 import { REPS_STEP, WEIGHT_STEP_KG } from '@/features/settings/defaults';
 import { formatWeight } from '@/lib/format';
+import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
 import { primeAudio } from './alerts';
 import { useRestTimerStore } from './restTimerStore';
@@ -14,9 +15,23 @@ interface SetRowProps {
   onOpenActions: (set: WorkoutSet, index: number) => void;
   /** Completing the set starts the rest timer (only during a live workout). */
   startsRestTimer?: boolean;
+  /** Personal records this set is setting right now (🏆 badge). */
+  recordKinds?: readonly RecordKind[] | undefined;
 }
 
-export function SetRow({ set, index, onOpenActions, startsRestTimer = true }: SetRowProps) {
+export function SetRow({
+  set,
+  index,
+  onOpenActions,
+  startsRestTimer = true,
+  recordKinds,
+}: SetRowProps) {
+  const isRecord = recordKinds !== undefined && recordKinds.length > 0;
+  const recordLabel = isRecord
+    ? strings.progress.recordBadge(
+        recordKinds.map((kind) => strings.progress.recordKinds[kind].toLowerCase()).join(', '),
+      )
+    : undefined;
   const startRest = useRestTimerStore((state) => state.start);
 
   const toggleCompleted = async () => {
@@ -36,12 +51,17 @@ export function SetRow({ set, index, onOpenActions, startsRestTimer = true }: Se
       <button
         type="button"
         className="flex h-11 w-7 items-center justify-center rounded-md text-sm font-semibold text-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
-        aria-label={strings.workout.setOptions(index)}
+        aria-label={
+          recordLabel
+            ? `${strings.workout.setOptions(index)}. ${recordLabel}`
+            : strings.workout.setOptions(index)
+        }
+        title={recordLabel}
         onClick={() => {
           onOpenActions(set, index);
         }}
       >
-        {index}
+        {isRecord ? <span className="text-base">🏆</span> : index}
       </button>
       <NumberStepper
         value={set.weightKg}

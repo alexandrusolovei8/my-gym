@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
+import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
 import { useExercise } from './hooks';
 import { LastSessionSummary } from './LastSessionSummary';
@@ -17,6 +18,8 @@ interface ExerciseCardProps {
   mode?: 'active' | 'edit';
   /** Targets from the routine the workout was started from. */
   target?: RoutineItem | undefined;
+  /** setId -> personal records being set (live workout only). */
+  liveRecords?: ReadonlyMap<string, RecordKind[]> | undefined;
 }
 
 type Sheet = { kind: 'exercise' } | { kind: 'set'; set: WorkoutSet; index: number } | null;
@@ -28,6 +31,7 @@ export function ExerciseCard({
   now,
   mode = 'active',
   target,
+  liveRecords,
 }: ExerciseCardProps) {
   const exercise = useExercise(exerciseId);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -83,6 +87,7 @@ export function ExerciseCard({
             set={set}
             index={position + 1}
             startsRestTimer={mode === 'active'}
+            recordKinds={liveRecords?.get(set.id)}
             onOpenActions={(selected, index) => {
               setSheet({ kind: 'set', set: selected, index });
             }}

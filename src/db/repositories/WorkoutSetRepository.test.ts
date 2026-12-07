@@ -151,3 +151,25 @@ describe('WorkoutSetRepository.listByWorkouts', () => {
     await ctx.dispose();
   });
 });
+
+describe('WorkoutSetRepository.listByExercise', () => {
+  it('returns the active sets of one exercise', async () => {
+    const ctx = createTestDb();
+    const base = {
+      workoutId: 'w',
+      order: 0,
+      weightKg: 1,
+      reps: 1,
+      type: 'normal',
+      completed: true,
+    } as const;
+    const a = await ctx.repos.sets.create({ ...base, exerciseId: 'bench' });
+    await ctx.repos.sets.create({ ...base, exerciseId: 'squat' });
+    const deleted = await ctx.repos.sets.create({ ...base, exerciseId: 'bench' });
+    await ctx.repos.sets.softDelete(deleted.id);
+
+    const sets = await ctx.repos.sets.listByExercise('bench');
+    expect(sets.map((s) => s.id)).toEqual([a.id]);
+    await ctx.dispose();
+  });
+});

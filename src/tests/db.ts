@@ -9,9 +9,9 @@ export function createTestClock(start = 1_700_000_000_000): Clock {
 }
 
 /** Fresh, isolated in-memory database (fake-indexeddb) with its repositories. */
-export function createTestDb() {
+export function createTestDb(clockStart?: number) {
   const db = new GymLogDB(`gymlog-test-${crypto.randomUUID()}`);
-  const clock = createTestClock();
+  const clock = createTestClock(clockStart);
   const repos = createRepositories(db, clock);
   return { db, clock, repos, dispose: () => db.delete() };
 }

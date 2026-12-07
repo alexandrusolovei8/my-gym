@@ -2,7 +2,10 @@ import type { RouteObject } from 'react-router-dom';
 import { AddExercisePage } from './pages/AddExercisePage';
 import { HistoryAddExercisePage } from './pages/HistoryAddExercisePage';
 import { HistoryPage } from './pages/HistoryPage';
+import { ExerciseProgressPage } from './pages/ExerciseProgressPage';
 import { HomePage } from './pages/HomePage';
+import { ProgressPage } from './pages/ProgressPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { RoutineAddExercisePage } from './pages/RoutineAddExercisePage';
 import { RoutineEditorPage } from './pages/RoutineEditorPage';
 import { RoutinesPage } from './pages/RoutinesPage';
@@ -24,6 +27,9 @@ export const routes: RouteObject[] = [
       { path: '/history', element: <HistoryPage />, handle: withTabs },
       { path: '/history/:workoutId', element: <WorkoutDetailPage /> },
       { path: '/history/:workoutId/add', element: <HistoryAddExercisePage /> },
+      { path: '/progress', element: <ProgressPage />, handle: withTabs },
+      { path: '/progress/:exerciseId', element: <ExerciseProgressPage /> },
+      { path: '/settings', element: <SettingsPage /> },
       { path: '/routines', element: <RoutinesPage />, handle: withTabs },
       { path: '/routines/:routineId', element: <RoutineEditorPage /> },
       { path: '/routines/:routineId/add', element: <RoutineAddExercisePage /> },

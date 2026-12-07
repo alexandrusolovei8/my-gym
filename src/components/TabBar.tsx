@@ -1,17 +1,18 @@
 import { NavLink } from 'react-router-dom';
 import { strings } from '@/lib/strings';
-import { HistoryIcon, HomeIcon, ListIcon } from './icons';
+import { ChartIcon, HistoryIcon, HomeIcon, ListIcon } from './icons';
 
 const TABS = [
   { to: '/', label: strings.tabs.home, Icon: HomeIcon, end: true },
   { to: '/history', label: strings.tabs.history, Icon: HistoryIcon, end: false },
+  { to: '/progress', label: strings.tabs.progress, Icon: ChartIcon, end: false },
   { to: '/routines', label: strings.tabs.routines, Icon: ListIcon, end: false },
 ] as const;
 
 export function TabBar() {
   return (
     <nav aria-label={strings.tabs.label} className="border-t border-slate-800 bg-slate-950/95">
-      <ul className="mx-auto grid max-w-md grid-cols-3">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
         {TABS.map(({ to, label, Icon, end }) => (
           <li key={to}>
             <NavLink
