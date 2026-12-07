@@ -8,7 +8,7 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 4 completada: PWA instalable que funciona sin conexión.
+> 🚧 **Estado:** Fase 5 completada: progreso (récords, 1RM, gráficas) y copias de seguridad.
 
 <p align="center">
   <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
@@ -17,6 +17,10 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 <p align="center">
   <img src="docs/screenshots/editor-rutina.png" alt="Editor de rutinas con series y repeticiones objetivo" width="280" />
   <img src="docs/screenshots/detalle-entrenamiento.png" alt="Detalle editable de un entrenamiento del historial" width="280" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/progreso.png" alt="Pantalla de progreso con racha semanal, calendario y últimos récords" width="280" />
+  <img src="docs/screenshots/progreso-ejercicio.png" alt="Progreso de un ejercicio con récords y gráfica de 1RM estimado" width="280" />
 </p>
 
 ## Qué puedes hacer ya
@@ -37,6 +41,12 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
   se crean las series objetivo precargadas con la última vez (o con las reps objetivo si es la
   primera) y se muestra el objetivo en cada ejercicio.
 - **Guardar como rutina** cualquier entrenamiento del historial.
+- **Progreso:** racha de semanas seguidas, calendario mensual, últimos récords personales y, por
+  ejercicio, peso máximo, **1RM estimado** (Epley) y mejor serie, con gráficas por periodo
+  (3 meses, 6 meses, 1 año, todo) y el historial de récords.
+- 🏆 Aviso de **récord personal en directo** al completar una serie durante el entrenamiento.
+- **Ajustes:** exportar una copia de seguridad (JSON) o las series (CSV para Excel), importar una
+  copia validada que se fusiona con tus datos y ver si el almacenamiento está protegido.
 
 ## Objetivos del MVP
 
@@ -55,6 +65,8 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 | Estado de UI | Zustand (solo el temporizador de descanso, persistido)                               |
 | Build        | Vite                                                                                 |
 | Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                         |
+| Validación   | Zod (`zod/mini`) para validar las copias de seguridad importadas                     |
+| Gráficas     | Recharts, cargado de forma diferida solo en el detalle de un ejercicio               |
 | Offline      | `vite-plugin-pwa` (Workbox): precache completo y aviso de actualización              |
 | Tests        | Vitest + Testing Library + fake-indexeddb; Playwright (E2E offline en CI)            |
 | Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                              |
@@ -123,6 +135,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [0001 · Offline-first: PWA + IndexedDB con Dexie.js](docs/decisions/0001-offline-first-pwa-dexie.md)
 - [0002 · Repositorios tipados y borrado lógico sobre Dexie](docs/decisions/0002-repositorios-y-borrado-logico.md)
 - [0003 · PWA: actualizaciones con aviso, precache y despliegue](docs/decisions/0003-pwa-actualizaciones-y-despliegue.md)
+- [0004 · Copias de seguridad, importación por fusión y progreso calculado](docs/decisions/0004-copias-de-seguridad-y-progreso.md)
 
 ### Capa de datos
 
@@ -141,7 +154,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 2: registrar un entrenamiento
 - [x] Fase 3: historial y rutinas
 - [x] Fase 4: PWA y offline
-- [ ] Fase 5: progreso (PRs, 1RM, gráficas)
+- [x] Fase 5: progreso (PRs, 1RM, gráficas) y exportar/importar
 - [ ] Fase 6: pulido y despliegue
 
 ### Después del MVP
