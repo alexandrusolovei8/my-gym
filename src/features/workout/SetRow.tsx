@@ -1,7 +1,9 @@
 import { NumberStepper } from '@/components/NumberStepper';
 import type { WorkoutSet } from '@/db/types';
-import { REPS_STEP, WEIGHT_STEP_KG } from '@/features/settings/defaults';
+import { REPS_STEP } from '@/features/settings/defaults';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
 import { formatWeight } from '@/lib/format';
+import { fromDisplayWeight, WEIGHT_STEP } from '@/lib/units';
 import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
 import { primeAudio } from './alerts';
@@ -33,6 +35,7 @@ export function SetRow({
       )
     : undefined;
   const startRest = useRestTimerStore((state) => state.start);
+  const weight = useWeightFormat();
 
   const toggleCompleted = async () => {
     const completed = !set.completed;
@@ -64,20 +67,24 @@ export function SetRow({
         {isRecord ? <span className="text-base">🏆</span> : index}
       </button>
       <NumberStepper
-        value={set.weightKg}
-        step={WEIGHT_STEP_KG}
+        value={weight.value(set.weightKg)}
+        step={WEIGHT_STEP[weight.unit]}
         decimal
         format={formatWeight}
-        label={strings.workout.weightLabel(index)}
-        onChange={(weightKg) => void workoutActions.updateSet(set.id, { weightKg })}
-        onStep={(delta) => void workoutActions.stepSet(set.id, 'weightKg', delta)}
+        label={strings.workout.weightLabel(index, weight.unit)}
+        onChange={(value) =>
+          void workoutActions.updateSet(set.id, {
+            weightKg: fromDisplayWeight(value, weight.unit),
+          })
+        }
+        onStep={(delta) => void workoutActions.stepWeight(set.id, delta, weight.unit)}
       />
       <NumberStepper
         value={set.reps}
         step={REPS_STEP}
         label={strings.workout.repsLabel(index)}
         onChange={(reps) => void workoutActions.updateSet(set.id, { reps })}
-        onStep={(delta) => void workoutActions.stepSet(set.id, 'reps', delta)}
+        onStep={(delta) => void workoutActions.stepReps(set.id, delta)}
       />
       <button
         type="button"

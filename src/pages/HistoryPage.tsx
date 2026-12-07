@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { useWorkoutHistory } from '@/features/history/hooks';
 import { formatWorkoutDate, groupByMonth } from '@/lib/dates';
-import { formatDuration, formatWeight } from '@/lib/format';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
+import { formatDuration } from '@/lib/format';
 import { formatExerciseList } from '@/lib/history';
 import { strings } from '@/lib/strings';
 
 export function HistoryPage() {
   const entries = useWorkoutHistory();
+  const weight = useWeightFormat();
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-40">
@@ -40,7 +42,7 @@ export function HistoryPage() {
                         {strings.history.entryMeta(
                           formatDuration(summary.durationMs),
                           summary.completedSets,
-                          formatWeight(summary.volumeKg),
+                          weight.withUnit(summary.volumeKg),
                         )}
                       </p>
                       {exerciseNames.length > 0 && (

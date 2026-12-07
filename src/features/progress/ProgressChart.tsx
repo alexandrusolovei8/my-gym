@@ -10,22 +10,28 @@ import {
 import { formatShortDate } from '@/lib/dates';
 import { formatWeight } from '@/lib/format';
 import type { ProgressPoint } from '@/lib/progressSeries';
+import { toDisplayWeight, type WeightUnit } from '@/lib/units';
 
 export type ProgressMetric = 'maxWeightKg' | 'bestOneRepMaxKg' | 'volumeKg';
 
 interface ProgressChartProps {
   points: readonly ProgressPoint[];
   metric: ProgressMetric;
+  unit: WeightUnit;
 }
 
 /**
  * Line chart of one metric per session. Loaded lazily (React.lazy) so Recharts
  * is only downloaded when the progress detail is opened.
  */
-export default function ProgressChart({ points, metric }: ProgressChartProps) {
+export default function ProgressChart({ points, metric, unit }: ProgressChartProps) {
+  const data = points.map((point) => ({
+    performedAt: point.performedAt,
+    value: toDisplayWeight(point[metric], unit),
+  }));
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <LineChart data={[...points]} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
+      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
         <CartesianGrid stroke="#1e293b" vertical={false} />
         <XAxis
           dataKey="performedAt"
@@ -49,12 +55,12 @@ export default function ProgressChart({ points, metric }: ProgressChartProps) {
           labelStyle={{ color: '#94a3b8' }}
           itemStyle={{ color: '#34d399' }}
           labelFormatter={(value) => formatShortDate(Number(value))}
-          formatter={(value) => [`${formatWeight(Number(value))} kg`, '']}
+          formatter={(value) => [`${formatWeight(Number(value))} ${unit}`, '']}
           separator=""
         />
         <Line
           type="monotone"
-          dataKey={metric}
+          dataKey="value"
           stroke="#34d399"
           strokeWidth={2.5}
           dot={{ r: 3, fill: '#34d399' }}

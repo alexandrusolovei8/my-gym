@@ -1,11 +1,12 @@
 import { lazy, Suspense, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { Segmented } from '@/components/Segmented';
 import { useExerciseProgress } from '@/features/progress/hooks';
 import type { ProgressMetric } from '@/features/progress/ProgressChart';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
 import { useNow } from '@/features/workout/useNow';
 import { formatShortDate } from '@/lib/dates';
-import { formatWeight } from '@/lib/format';
 import { isReliableEstimate } from '@/lib/oneRepMax';
 import { RECORD_KINDS } from '@/lib/personalRecords';
 import { filterByRange, PROGRESS_RANGES, type ProgressRange } from '@/lib/progressSeries';
@@ -15,42 +16,11 @@ const ProgressChart = lazy(() => import('@/features/progress/ProgressChart'));
 
 const METRICS: ProgressMetric[] = ['maxWeightKg', 'bestOneRepMaxKg', 'volumeKg'];
 
-function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  format,
-}: {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (value: T) => void;
-  format: (value: T) => string;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-xl bg-slate-900 p-1">
-      {options.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={option === value}
-          className={`min-h-11 flex-1 rounded-lg text-sm font-semibold focus-visible:outline-2 focus-visible:outline-emerald-400 ${option === value ? 'bg-slate-700 text-slate-100' : 'text-slate-400'}`}
-          onClick={() => {
-            onChange(option);
-          }}
-        >
-          {format(option)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function ExerciseProgressPage() {
   const { exerciseId = '' } = useParams();
   const progress = useExerciseProgress(exerciseId);
   const now = useNow(60_000);
+  const weight = useWeightFormat();
   const [metric, setMetric] = useState<ProgressMetric>('bestOneRepMaxKg');
   const [range, setRange] = useState<ProgressRange>('6m');
 
@@ -74,11 +44,11 @@ export function ExerciseProgressPage() {
                   {strings.progress.recordKinds[kind]}
                 </dt>
                 <dd className="text-lg font-bold text-slate-100 tabular-nums">
-                  {record ? strings.progress.recordValue(formatWeight(record.value)) : '—'}
+                  {record ? weight.withUnit(record.value) : '—'}
                 </dd>
                 {record && (
                   <dd className="text-xs text-slate-500">
-                    {strings.progress.recordDetail(formatWeight(record.weightKg), record.reps)}
+                    {strings.progress.recordDetail(weight.withUnit(record.weightKg), record.reps)}
                     {kind === 'oneRepMax' && !isReliableEstimate(record.reps) && (
                       <span title={strings.progress.unreliable}> *</span>
                     )}
@@ -107,7 +77,7 @@ export function ExerciseProgressPage() {
             <>
               <div aria-hidden="true">
                 <Suspense fallback={<div className="h-60 animate-pulse rounded-xl bg-slate-800" />}>
-                  <ProgressChart points={points} metric={metric} />
+                  <ProgressChart points={points} metric={metric} unit={weight.unit} />
                 </Suspense>
               </div>
               {points.length < 2 && (
@@ -120,14 +90,14 @@ export function ExerciseProgressPage() {
                 <thead>
                   <tr>
                     <th scope="col">{strings.progress.tableDate}</th>
-                    <th scope="col">{strings.progress.tableValue}</th>
+                    <th scope="col">{strings.progress.tableValue(weight.unit)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {points.map((point) => (
                     <tr key={point.workoutId}>
                       <td>{formatShortDate(point.performedAt)}</td>
-                      <td>{formatWeight(point[metric])}</td>
+                      <td>{weight.number(point[metric])}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -163,7 +133,7 @@ export function ExerciseProgressPage() {
                   <span className="text-slate-300">
                     🏆 {strings.progress.recordKinds[event.kind]}{' '}
                     <span className="font-semibold text-emerald-400">
-                      {strings.progress.recordValue(formatWeight(event.value))}
+                      {weight.withUnit(event.value)}
                     </span>
                   </span>
                   <span className="text-slate-500">{formatShortDate(event.performedAt)}</span>

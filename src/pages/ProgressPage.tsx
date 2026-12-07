@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { MonthCalendar } from '@/features/progress/MonthCalendar';
 import { useProgressOverview } from '@/features/progress/hooks';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
 import { useNow } from '@/features/workout/useNow';
 import { weeklyStreak } from '@/lib/calendar';
 import { formatShortDate, monthKey } from '@/lib/dates';
-import { formatWeight } from '@/lib/format';
 import { strings } from '@/lib/strings';
 
 export function ProgressPage() {
   const overview = useProgressOverview();
   const now = useNow(60_000);
+  const weight = useWeightFormat();
 
   if (overview === undefined) {
     return (
@@ -73,9 +74,9 @@ export function ProgressPage() {
                         <p className="text-sm text-slate-400">
                           {strings.progress.recordKinds[record.kind]}:{' '}
                           <span className="font-semibold text-emerald-400">
-                            {strings.progress.recordValue(formatWeight(record.value))}
+                            {weight.withUnit(record.value)}
                           </span>{' '}
-                          ({strings.progress.recordPrevious(formatWeight(record.previous))})
+                          ({strings.progress.recordPrevious(weight.withUnit(record.previous))})
                         </p>
                       </div>
                       <span className="shrink-0 text-sm text-slate-500">
@@ -106,7 +107,10 @@ export function ProgressPage() {
                           {exercise.name}
                         </span>
                         <span className="text-sm text-slate-400">
-                          {strings.progress.exerciseMeta(sessions, formatWeight(bestOneRepMaxKg))}
+                          {strings.progress.exerciseMeta(
+                            sessions,
+                            weight.withUnit(bestOneRepMaxKg),
+                          )}
                         </span>
                       </span>
                       <span aria-hidden="true" className="text-slate-500">

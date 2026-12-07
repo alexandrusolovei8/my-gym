@@ -1,16 +1,18 @@
-import { formatDuration, formatWeight } from '@/lib/format';
+import { useWeightFormat } from '@/features/settings/useWeightFormat';
+import { formatDuration } from '@/lib/format';
 import { strings } from '@/lib/strings';
 import type { WorkoutSummary } from '@/lib/workoutSummary';
 
 /** 2×2 grid with duration, exercises, completed sets and volume. */
 export function WorkoutStats({ summary }: { summary: WorkoutSummary }) {
+  const weight = useWeightFormat();
   const stats = [
     { label: strings.finish.duration, value: formatDuration(summary.durationMs) },
     { label: strings.finish.exercises, value: String(summary.exerciseCount) },
     { label: strings.finish.sets, value: String(summary.completedSets) },
     {
       label: strings.finish.volume,
-      value: strings.finish.volumeValue(formatWeight(summary.volumeKg)),
+      value: weight.withUnit(summary.volumeKg),
     },
   ];
 
