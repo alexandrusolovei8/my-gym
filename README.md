@@ -13,7 +13,8 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Pruébala en 10 segundos
 
-1. Abre la demo (enlace de Vercel en cuanto esté publicada) o ejecútala en local (ver abajo).
+1. Abre **[alexandrusolovei8.github.io/my-gym](https://alexandrusolovei8.github.io/my-gym/)** en el
+   móvil o el ordenador (o ejecútala en local, ver abajo).
 2. En Inicio pulsa **Probar con datos de ejemplo**: carga 16 semanas de entrenamientos realistas.
 3. Mira la pestaña **Progreso**, entra en un ejercicio y empieza la rutina _Torso_.
 4. Cuando termines, bórralos en **Ajustes → Borrar datos de ejemplo**.
@@ -100,7 +101,8 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Instalar y usar sin conexión
 
-1. Abre la demo en el móvil (Chrome en Android o Safari en iOS).
+1. Abre [la app](https://alexandrusolovei8.github.io/my-gym/) en el móvil (Chrome en Android o
+   Safari en iOS).
 2. Android: menú ⋮ → **Instalar aplicación**. iOS: botón Compartir → **Añadir a pantalla de
    inicio**.
 3. Tras la primera carga aparece "Lista para usar sin conexión": desde ahí funciona en modo avión.
@@ -114,7 +116,7 @@ pnpm build && pnpm preview   # http://localhost:4173
 
 En Chrome DevTools → **Application** puedes ver el manifest y el service worker, y marcar
 **Offline** en _Service workers_ para probar sin red. Desde el móvil hace falta HTTPS, por eso se
-usa el despliegue de Vercel en lugar de `pnpm dev --host`.
+usa el despliegue con HTTPS (GitHub Pages; Vercel más adelante) en lugar de `pnpm dev --host`.
 
 ## Cómo ejecutarlo
 
