@@ -54,6 +54,11 @@ export class WorkoutSetRepository extends Repository<WorkoutSet> {
       .toArray();
   }
 
+  /** Active sets of an exercise across all workouts. */
+  async listByExercise(exerciseId: UUID): Promise<WorkoutSet[]> {
+    return this.table.where('exerciseId').equals(exerciseId).filter(isActive).toArray();
+  }
+
   /** Active sets of a workout ordered by `order`. */
   async listByWorkout(workoutId: UUID): Promise<WorkoutSet[]> {
     return this.table
