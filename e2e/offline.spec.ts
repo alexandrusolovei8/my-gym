@@ -50,7 +50,7 @@ test('serves an installable manifest', async ({ request }) => {
     start_url: string;
     icons: { sizes: string; purpose?: string }[];
   };
-  expect(manifest).toMatchObject({ name: 'GymLog', display: 'standalone', start_url: '/' });
+  expect(manifest).toMatchObject({ name: 'GymLog', display: 'standalone', start_url: './' });
   expect(manifest.icons.map((icon) => icon.sizes)).toEqual(
     expect.arrayContaining(['192x192', '512x512']),
   );
