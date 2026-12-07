@@ -47,7 +47,7 @@ export function ExercisePicker({ backTo, addedIds, onPick }: ExercisePickerProps
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="sticky top-0 z-30 flex flex-col gap-2 border-b border-slate-800 bg-slate-950/95 p-3 backdrop-blur">
+      <header className="sticky top-0 z-30 flex flex-col gap-2 border-b border-slate-800 bg-slate-950/95 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 backdrop-blur">
         <h1 className="sr-only">{strings.exercisePicker.title}</h1>
         <div className="flex items-center gap-2">
           <Link

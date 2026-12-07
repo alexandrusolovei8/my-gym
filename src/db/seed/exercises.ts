@@ -1,12 +1,17 @@
 import type { Equipment, MuscleGroup } from '../types';
 
 export interface SeedExercise {
+  /**
+   * Fixed id for an entry whose name changed after release, so existing
+   * workouts keep pointing to it. Otherwise the id is derived from the name.
+   */
+  id?: string;
   name: string;
   muscleGroup: MuscleGroup;
   equipment: Equipment;
 }
 
-/** Built-in exercise catalogue (Spanish names). Ids are derived from the name. */
+/** Built-in exercise catalogue (Spanish names). Ids are derived from the name unless fixed. */
 export const SEED_EXERCISES: readonly SeedExercise[] = [
   // Pecho
   { name: 'Press de banca', muscleGroup: 'chest', equipment: 'barbell' },
@@ -77,7 +82,12 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
   { name: 'Peso muerto rumano', muscleGroup: 'hamstrings', equipment: 'barbell' },
   { name: 'Curl femoral tumbado', muscleGroup: 'hamstrings', equipment: 'machine' },
   { name: 'Curl femoral sentado', muscleGroup: 'hamstrings', equipment: 'machine' },
-  { name: 'Buenos días', muscleGroup: 'hamstrings', equipment: 'barbell' },
+  {
+    id: 'seed-buenos-dias',
+    name: 'Buenos días (good morning)',
+    muscleGroup: 'hamstrings',
+    equipment: 'barbell',
+  },
 
   // Glúteos
   { name: 'Hip thrust', muscleGroup: 'glutes', equipment: 'barbell' },

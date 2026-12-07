@@ -22,11 +22,13 @@ export function RootLayout() {
   return (
     <>
       <Outlet />
-      <div className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-0 z-40">
         <PwaStatus />
         <ToastHost />
         <RestTimerBar />
         {showTabs && <TabBar />}
+        {/* Opaque strip behind the iPhone home indicator, so content never shows through. */}
+        <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] bg-slate-950" />
       </div>
     </>
   );

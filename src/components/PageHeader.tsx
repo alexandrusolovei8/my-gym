@@ -12,7 +12,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, backTo, actions }: PageHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-slate-800 bg-slate-950/95 px-3 py-2 backdrop-blur">
+    <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-slate-800 bg-slate-950/95 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 backdrop-blur">
       {backTo && (
         <Link
           to={backTo}
