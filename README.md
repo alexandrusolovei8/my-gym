@@ -8,7 +8,19 @@
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
-> 🚧 **Estado:** Fase 5 completada: progreso (récords, 1RM, gráficas) y copias de seguridad.
+> ✅ **Estado:** MVP completo (v1.0). Uso diario, PWA instalable y offline, con progreso, copias de
+> seguridad, kg/lb y modo demo.
+
+## Pruébala en 10 segundos
+
+1. Abre la demo (enlace de Vercel en cuanto esté publicada) o ejecútala en local (ver abajo).
+2. En Inicio pulsa **Probar con datos de ejemplo**: carga 16 semanas de entrenamientos realistas.
+3. Mira la pestaña **Progreso**, entra en un ejercicio y empieza la rutina _Torso_.
+4. Cuando termines, bórralos en **Ajustes → Borrar datos de ejemplo**.
+
+<p align="center">
+  <img src="docs/screenshots/flujo.gif" alt="Recorrido: datos de ejemplo, progreso, gráfica de un ejercicio y entrenamiento con récord" width="300" />
+</p>
 
 <p align="center">
   <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
@@ -45,8 +57,22 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
   ejercicio, peso máximo, **1RM estimado** (Epley) y mejor serie, con gráficas por periodo
   (3 meses, 6 meses, 1 año, todo) y el historial de récords.
 - 🏆 Aviso de **récord personal en directo** al completar una serie durante el entrenamiento.
+- **kg o lb** a elegir en Ajustes: los datos siempre se guardan en kg y los steppers saltan de
+  2,5 kg o de 5 lb.
+- **Modo demo** con datos de ejemplo que se borran sin tocar tus datos.
 - **Ajustes:** exportar una copia de seguridad (JSON) o las series (CSV para Excel), importar una
   copia validada que se fusiona con tus datos y ver si el almacenamiento está protegido.
+
+## Calidad
+
+| Qué                | Cómo                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| Tests unitarios    | 155 tests (Vitest): funciones puras, repositorios y flujos de pantalla completos          |
+| E2E                | Playwright en CI: offline, flujo completo con copia de seguridad, teclado                 |
+| Accesibilidad      | axe (WCAG 2.1 AA) en cada pantalla con datos reales, foco visible, movimiento reducido    |
+| Lighthouse (móvil) | Rendimiento 99 · Accesibilidad 100 · Buenas prácticas 100 · SEO 100                       |
+| Tamaño             | 128 KiB gzip para entrenar; gráficas y copias se cargan bajo demanda                      |
+| Tipos              | TypeScript estricto (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), sin `any` |
 
 ## Objetivos del MVP
 
@@ -55,7 +81,7 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 - Temporizador de descanso configurable.
 - Historial editable y rutinas.
 - Exportar e importar datos (JSON y CSV).
-- PWA instalable que funciona sin conexión, con modo oscuro y kg/lb.
+- PWA instalable que funciona sin conexión, con tema oscuro y kg/lb.
 
 ## Stack
 
@@ -68,7 +94,7 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 | Validación   | Zod (`zod/mini`) para validar las copias de seguridad importadas                     |
 | Gráficas     | Recharts, cargado de forma diferida solo en el detalle de un ejercicio               |
 | Offline      | `vite-plugin-pwa` (Workbox): precache completo y aviso de actualización              |
-| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright (E2E offline en CI)            |
+| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright + axe-core (E2E en CI)         |
 | Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                              |
 | CI/CD        | GitHub Actions (lint, formato, typecheck, tests, build y E2E) y despliegue en Vercel |
 
@@ -136,6 +162,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [0002 · Repositorios tipados y borrado lógico sobre Dexie](docs/decisions/0002-repositorios-y-borrado-logico.md)
 - [0003 · PWA: actualizaciones con aviso, precache y despliegue](docs/decisions/0003-pwa-actualizaciones-y-despliegue.md)
 - [0004 · Copias de seguridad, importación por fusión y progreso calculado](docs/decisions/0004-copias-de-seguridad-y-progreso.md)
+- [0005 · kg/lb solo en la presentación y datos de ejemplo identificables](docs/decisions/0005-unidades-y-datos-de-ejemplo.md)
 
 ### Capa de datos
 
@@ -155,7 +182,8 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 3: historial y rutinas
 - [x] Fase 4: PWA y offline
 - [x] Fase 5: progreso (PRs, 1RM, gráficas) y exportar/importar
-- [ ] Fase 6: pulido y despliegue
+- [x] Fase 6: pulido (kg/lb, demo, accesibilidad, rendimiento, E2E)
+- [ ] Publicar en Vercel
 
 ### Después del MVP
 
