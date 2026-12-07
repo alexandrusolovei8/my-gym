@@ -42,3 +42,35 @@ describe('pausing a workout', () => {
     expect(screen.getByRole('button', { name: 'Pausar entrenamiento' })).toBeInTheDocument();
   });
 });
+
+describe('deleting a set', () => {
+  beforeEach(async () => {
+    await resetAppDatabase();
+    useRestTimerStore.setState({ endsAt: null });
+    useToastStore.setState({ toast: null });
+  });
+
+  it('deletes a set from its menu and can undo it', async () => {
+    const workout = await workoutActions.startWorkout();
+    await workoutActions.addExercise(workout.id, 'seed-press-de-banca');
+    await workoutActions.addSet(workout.id, 'seed-press-de-banca');
+    const { user } = renderApp('/workout');
+
+    const bench = await screen.findByRole('region', { name: 'Press de banca' });
+    await waitFor(() => {
+      expect(within(bench).getAllByRole('listitem')).toHaveLength(2);
+    });
+    await user.click(within(bench).getByRole('button', { name: 'Opciones de la serie 2' }));
+    await user.click(await screen.findByRole('button', { name: 'Borrar serie' }));
+
+    await waitFor(() => {
+      expect(within(bench).getAllByRole('listitem')).toHaveLength(1);
+    });
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent('Serie 2 borrada');
+    await user.click(within(toast).getByRole('button', { name: 'Deshacer' }));
+    await waitFor(() => {
+      expect(within(bench).getAllByRole('listitem')).toHaveLength(2);
+    });
+  });
+});

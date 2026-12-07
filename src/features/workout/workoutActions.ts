@@ -155,6 +155,11 @@ export function createWorkoutActions(repos: Repositories) {
       await repos.sets.softDelete(setId);
     },
 
+    /** Undo for `deleteSet`. */
+    async restoreSet(setId: UUID): Promise<void> {
+      await repos.sets.restore(setId);
+    },
+
     async removeExercise(workoutId: UUID, exerciseId: UUID): Promise<void> {
       const sets = await setsOfExercise(workoutId, exerciseId);
       await Promise.all(sets.map((set) => repos.sets.softDelete(set.id)));

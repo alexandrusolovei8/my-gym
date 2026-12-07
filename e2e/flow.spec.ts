@@ -85,3 +85,40 @@ test('train twice, beat a record, check progress and round-trip a backup', async
   await page.goto('/history');
   await expect(page.getByRole('link', { name: /1 serie/ })).toHaveCount(2);
 });
+
+test('swipe a set to the left to delete it, then undo', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Empezar entrenamiento/ }).click();
+  await page.getByRole('link', { name: /Añadir ejercicio/ }).click();
+  await page.getByRole('searchbox').fill('banca');
+  await page.getByRole('button', { name: /^Press de banca\s*Barra$/ }).click();
+  const bench = page.getByRole('region', { name: 'Press de banca' });
+  await bench.getByRole('button', { name: /Añadir serie/ }).click();
+  await expect(bench.getByRole('listitem')).toHaveCount(2);
+
+  // Drag the second row to the left with a touch-like pointer.
+  const row = bench.getByRole('listitem').nth(1);
+  const box = await row.boundingBox();
+  if (!box) throw new Error('row not visible');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width - 20, y);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step++) {
+    await page.mouse.move(box.x + box.width - 20 - step * 20, y);
+  }
+  await page.mouse.up();
+
+  await expect(bench.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click();
+  await expect(bench.getByRole('listitem')).toHaveCount(2);
+
+  // A short drag is not a delete.
+  const first = bench.getByRole('listitem').first();
+  const firstBox = await first.boundingBox();
+  if (!firstBox) throw new Error('row not visible');
+  await page.mouse.move(firstBox.x + firstBox.width - 20, firstBox.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(firstBox.x + firstBox.width - 60, firstBox.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(bench.getByRole('listitem')).toHaveCount(2);
+});

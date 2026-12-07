@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { useToastStore } from '@/components/toastStore';
 import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
 import { usePreferencesStore } from '@/features/settings/preferencesStore';
 import type { RecordKind } from '@/lib/personalRecords';
@@ -36,6 +37,17 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   const exercise = useExercise(exerciseId);
   const unit = usePreferencesStore((state) => state.weightUnit);
+  const showToast = useToastStore((state) => state.show);
+
+  const deleteSet = (set: WorkoutSet, index: number) => {
+    void workoutActions.deleteSet(set.id).then(() => {
+      showToast({
+        message: strings.workout.setDeleted(index),
+        actionLabel: strings.toast.undo,
+        onAction: () => void workoutActions.restoreSet(set.id),
+      });
+    });
+  };
   const [sheet, setSheet] = useState<Sheet>(null);
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -93,6 +105,7 @@ export function ExerciseCard({
             onOpenActions={(selected, index) => {
               setSheet({ kind: 'set', set: selected, index });
             }}
+            onDelete={deleteSet}
           />
         ))}
       </ol>
@@ -145,7 +158,7 @@ export function ExerciseCard({
               block
               onClick={() => {
                 closeSheet();
-                void workoutActions.deleteSet(sheet.set.id);
+                deleteSet(sheet.set, sheet.index);
               }}
             >
               {strings.workout.deleteSet}

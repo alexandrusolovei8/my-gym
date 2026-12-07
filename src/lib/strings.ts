@@ -62,6 +62,8 @@ export const strings = {
     markUndone: (index: number): string => `Desmarcar la serie ${String(index)}`,
     duplicateSet: 'Duplicar serie',
     deleteSet: 'Borrar serie',
+    setDeleted: (index: number): string => `Serie ${String(index)} borrada`,
+    swipeToDelete: 'Borrar',
   },
   stepper: {
     decrease: (label: string): string => `Restar a ${label.toLowerCase()}`,
