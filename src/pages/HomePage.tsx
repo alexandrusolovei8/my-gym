@@ -3,6 +3,7 @@ import { Button } from '@/components/Button';
 import { GearIcon } from '@/components/icons';
 import { ensurePersistentStorage } from '@/db/persistence';
 import { useRoutines } from '@/features/routines/hooks';
+import { useDemoData } from '@/features/settings/useDemoData';
 import { useStartRoutine } from '@/features/routines/useStartRoutine';
 import { useActiveWorkout } from '@/features/workout/hooks';
 import { useNow } from '@/features/workout/useNow';
@@ -16,6 +17,12 @@ export function HomePage() {
   const routines = useRoutines();
   const startRoutine = useStartRoutine();
   const now = useNow(1000, Boolean(active));
+  const demo = useDemoData();
+
+  const tryDemo = async () => {
+    await demo.load();
+    await navigate('/progress');
+  };
 
   const start = async () => {
     void ensurePersistentStorage();
@@ -77,6 +84,14 @@ export function HomePage() {
           <Button block onClick={() => void start()}>
             ▶ {startable.length > 0 ? strings.home.startEmpty : strings.home.startWorkout}
           </Button>
+          {demo.empty && (
+            <div className="flex flex-col gap-1 text-center">
+              <Button variant="ghost" block onClick={() => void tryDemo()}>
+                {strings.home.tryDemo}
+              </Button>
+              <p className="text-sm text-slate-500">{strings.home.tryDemoHint}</p>
+            </div>
+          )}
         </div>
       )}
     </main>

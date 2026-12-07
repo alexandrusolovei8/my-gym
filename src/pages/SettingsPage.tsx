@@ -16,6 +16,7 @@ import {
 import type { Backup } from '@/db/backup/schema';
 import { datedFilename, downloadText } from '@/features/settings/download';
 import { usePreferencesStore } from '@/features/settings/preferencesStore';
+import { useDemoData } from '@/features/settings/useDemoData';
 import { useStorageStatus } from '@/features/settings/useStorageStatus';
 import { formatBytes } from '@/lib/bytes';
 import { strings } from '@/lib/strings';
@@ -31,6 +32,7 @@ interface PendingImport {
 export function SettingsPage() {
   const showToast = useToastStore((state) => state.show);
   const storage = useStorageStatus();
+  const demo = useDemoData();
   const weightUnit = usePreferencesStore((state) => state.weightUnit);
   const setWeightUnit = usePreferencesStore((state) => state.setWeightUnit);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -144,6 +146,42 @@ export function SettingsPage() {
               <p className="font-semibold">{strings.settings.importError}</p>
               <p className="whitespace-pre-line">{importError}</p>
             </div>
+          )}
+        </section>
+
+        <section aria-labelledby="settings-demo" className="flex flex-col gap-2">
+          <h2
+            id="settings-demo"
+            className="text-sm font-semibold tracking-wide text-slate-400 uppercase"
+          >
+            {strings.settings.demo}
+          </h2>
+          <p className="text-sm text-slate-400">{strings.settings.demoHint}</p>
+          {demo.loaded === true && (
+            <Button
+              variant="secondary"
+              block
+              onClick={() =>
+                void demo.remove().then(() => {
+                  showToast({ message: strings.settings.demoRemoved });
+                })
+              }
+            >
+              {strings.settings.demoRemove}
+            </Button>
+          )}
+          {demo.loaded === false && (
+            <Button
+              variant="secondary"
+              block
+              onClick={() =>
+                void demo.load().then(() => {
+                  showToast({ message: strings.settings.demoLoaded });
+                })
+              }
+            >
+              {strings.settings.demoLoad}
+            </Button>
           )}
         </section>
 

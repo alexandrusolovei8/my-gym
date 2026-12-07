@@ -31,6 +31,8 @@ export const strings = {
     alreadyInProgress: 'Ya tienes un entrenamiento en curso',
     continueWorkout: 'Continuar entrenamiento',
     elapsed: (duration: string): string => `En curso · ${duration}`,
+    tryDemo: 'Probar con datos de ejemplo',
+    tryDemoHint: '16 semanas de entrenamientos de ejemplo. Puedes borrarlos desde Ajustes.',
   },
   workout: {
     title: 'Entrenamiento',
@@ -191,6 +193,13 @@ export const strings = {
     units: 'Unidades',
     weightUnit: 'Unidad de peso',
     weightUnitHint: 'Tus datos se guardan en kg; solo cambia cómo se muestran.',
+    demo: 'Datos de ejemplo',
+    demoHint:
+      'Carga 16 semanas de entrenamientos de ejemplo para ver la app en acción. Se borran sin tocar tus datos.',
+    demoLoad: 'Cargar datos de ejemplo',
+    demoRemove: 'Borrar datos de ejemplo',
+    demoLoaded: 'Datos de ejemplo cargados',
+    demoRemoved: 'Datos de ejemplo borrados',
     storage: 'Almacenamiento',
     storageGranted: 'Protegido: el navegador no borrará tus datos para liberar espacio.',
     storageDenied:
