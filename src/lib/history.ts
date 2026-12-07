@@ -1,9 +1,8 @@
+import { activeDurationMs, type WorkoutTiming } from './workoutTime';
 import { summarizeWorkout, type SummarySet, type WorkoutSummary } from './workoutSummary';
 
-interface HistoryWorkout {
+interface HistoryWorkout extends WorkoutTiming {
   id: string;
-  startedAt: number;
-  endedAt?: number;
 }
 
 interface HistorySet extends SummarySet {
@@ -49,8 +48,7 @@ export function buildHistoryEntries<W extends HistoryWorkout>(
     return {
       workout,
       summary: summarizeWorkout(
-        workout.startedAt,
-        workout.endedAt ?? workout.startedAt,
+        activeDurationMs(workout, workout.endedAt ?? workout.startedAt),
         workoutSets,
       ),
       exerciseNames: names,

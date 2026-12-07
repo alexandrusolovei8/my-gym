@@ -36,7 +36,7 @@ describe('WorkoutRepository', () => {
   });
 });
 
-describe('WorkoutRepository.listFinished', () => {
+describe('WorkoutRepository.listFinished and pause', () => {
   it('returns only finished, active workouts, most recent first', async () => {
     const ctx = createTestDb();
     const { workouts } = ctx.repos;
@@ -48,6 +48,27 @@ describe('WorkoutRepository.listFinished', () => {
 
     const finished = await workouts.listFinished();
     expect(finished.map((w) => w.id)).toEqual([recent.id, old.id]);
+    await ctx.dispose();
+  });
+
+  it('pauses and resumes, accumulating the paused time', async () => {
+    const ctx = createTestDb();
+    const { workouts } = ctx.repos;
+    const workout = await workouts.create({ startedAt: 0 });
+
+    const paused = await workouts.pause(workout.id, 10_000);
+    expect(paused.pausedAt).toBe(10_000);
+    // Pausing twice keeps the first start of the pause.
+    expect((await workouts.pause(workout.id, 12_000)).pausedAt).toBe(10_000);
+
+    const resumed = await workouts.resume(workout.id, 25_000);
+    expect(resumed).not.toHaveProperty('pausedAt');
+    expect(resumed.pausedMs).toBe(15_000);
+
+    await workouts.pause(workout.id, 40_000);
+    expect((await workouts.resume(workout.id, 45_000)).pausedMs).toBe(20_000);
+    // Resuming a running workout changes nothing.
+    expect((await workouts.resume(workout.id, 50_000)).pausedMs).toBe(20_000);
     await ctx.dispose();
   });
 });

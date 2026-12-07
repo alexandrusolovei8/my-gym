@@ -14,6 +14,7 @@ import { WorkoutStats } from '@/features/workout/WorkoutStats';
 import { formatShortDate, formatWorkoutDate } from '@/lib/dates';
 import { groupSetsByExercise } from '@/lib/groupSets';
 import { strings } from '@/lib/strings';
+import { activeDurationMs } from '@/lib/workoutTime';
 import { summarizeWorkout } from '@/lib/workoutSummary';
 
 export function WorkoutDetailPage() {
@@ -34,7 +35,10 @@ export function WorkoutDetailPage() {
   }
 
   const groups = groupSetsByExercise(sets);
-  const summary = summarizeWorkout(workout.startedAt, workout.endedAt ?? workout.startedAt, sets);
+  const summary = summarizeWorkout(
+    activeDurationMs(workout, workout.endedAt ?? workout.startedAt),
+    sets,
+  );
 
   const deleteWorkout = async () => {
     setConfirmingDelete(false);

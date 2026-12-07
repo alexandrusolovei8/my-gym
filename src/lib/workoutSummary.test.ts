@@ -11,7 +11,7 @@ const set = (overrides: Partial<SummarySet> = {}): SummarySet => ({
 
 describe('summarizeWorkout', () => {
   it('summarises an empty workout', () => {
-    expect(summarizeWorkout(1000, 61_000, [])).toEqual({
+    expect(summarizeWorkout(60_000, [])).toEqual({
       durationMs: 60_000,
       exerciseCount: 0,
       completedSets: 0,
@@ -21,7 +21,7 @@ describe('summarizeWorkout', () => {
   });
 
   it('counts exercises and sets and sums the volume of completed working sets', () => {
-    const summary = summarizeWorkout(0, 3_600_000, [
+    const summary = summarizeWorkout(3_600_000, [
       set(),
       set({ weightKg: 62.5, reps: 8 }),
       set({ type: 'warmup', weightKg: 40 }),

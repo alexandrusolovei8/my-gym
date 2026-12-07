@@ -10,6 +10,7 @@ import { useNow } from '@/features/workout/useNow';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { formatDuration } from '@/lib/format';
 import { strings } from '@/lib/strings';
+import { activeDurationMs, isPaused } from '@/lib/workoutTime';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -51,7 +52,9 @@ export function HomePage() {
           <span className="flex flex-col leading-tight">
             <span>{strings.home.continueWorkout}</span>
             <span className="text-sm font-medium opacity-80">
-              {strings.home.elapsed(formatDuration(now - active.startedAt))}
+              {(isPaused(active) ? strings.home.pausedElapsed : strings.home.elapsed)(
+                formatDuration(activeDurationMs(active, now)),
+              )}
             </span>
           </span>
         </Button>

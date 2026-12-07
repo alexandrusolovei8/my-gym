@@ -112,6 +112,24 @@ describe('workoutActions', () => {
     expect(sets.map((s) => s.id)).toEqual([done.id]);
   });
 
+  it('finishing while paused closes the pause, so it does not count as training time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(0);
+      const workout = await actions.startWorkout();
+      vi.setSystemTime(30 * 60_000);
+      await actions.pauseWorkout(workout.id);
+      vi.setSystemTime(50 * 60_000);
+      await actions.finishWorkout(workout.id, { discardIncomplete: false });
+
+      const finished = await ctx.repos.workouts.getById(workout.id);
+      expect(finished).toMatchObject({ endedAt: 50 * 60_000, pausedMs: 20 * 60_000 });
+      expect(finished).not.toHaveProperty('pausedAt');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('discardWorkout soft-deletes the workout and its sets', async () => {
     const workout = await actions.startWorkout();
     await actions.addExercise(workout.id, BENCH);
