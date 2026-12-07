@@ -33,11 +33,11 @@ export function HomePage() {
   const startable = routines?.filter((routine) => routine.items.length > 0) ?? [];
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-between gap-8 p-6 pb-40">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-between gap-8 p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-40">
       <Link
         to="/settings"
         aria-label={strings.settings.open}
-        className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-400"
+        className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-3 flex size-11 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-400"
       >
         <GearIcon />
       </Link>

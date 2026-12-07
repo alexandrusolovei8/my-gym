@@ -19,7 +19,11 @@ export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     // Shown for an instant when the app opens straight on a lazy screen.
-    hydrateFallbackElement: <p className="p-6 text-slate-400">{strings.common.loading}</p>,
+    hydrateFallbackElement: (
+      <p className="p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-slate-400">
+        {strings.common.loading}
+      </p>
+    ),
     children: [
       { path: '/', element: <HomePage />, handle: withTabs },
       { path: '/start', element: <StartPage /> },

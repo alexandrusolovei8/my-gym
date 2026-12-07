@@ -19,5 +19,9 @@ export function StartPage() {
     };
   }, [navigate]);
 
-  return <p className="p-6 text-slate-400">{strings.common.loading}</p>;
+  return (
+    <p className="p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-slate-400">
+      {strings.common.loading}
+    </p>
+  );
 }
