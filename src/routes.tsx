@@ -1,11 +1,9 @@
 import type { RouteObject } from 'react-router-dom';
+import { strings } from './lib/strings';
 import { AddExercisePage } from './pages/AddExercisePage';
 import { HistoryAddExercisePage } from './pages/HistoryAddExercisePage';
 import { HistoryPage } from './pages/HistoryPage';
-import { ExerciseProgressPage } from './pages/ExerciseProgressPage';
 import { HomePage } from './pages/HomePage';
-import { ProgressPage } from './pages/ProgressPage';
-import { SettingsPage } from './pages/SettingsPage';
 import { RoutineAddExercisePage } from './pages/RoutineAddExercisePage';
 import { RoutineEditorPage } from './pages/RoutineEditorPage';
 import { RoutinesPage } from './pages/RoutinesPage';
@@ -14,11 +12,14 @@ import { RootLayout, type RouteHandle } from './pages/RootLayout';
 import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
 import { WorkoutPage } from './pages/WorkoutPage';
 
+/** Screens off the training path are split into their own chunks (Recharts, Zod). */
 const withTabs: RouteHandle = { tabs: true };
 
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
+    // Shown for an instant when the app opens straight on a lazy screen.
+    hydrateFallbackElement: <p className="p-6 text-slate-400">{strings.common.loading}</p>,
     children: [
       { path: '/', element: <HomePage />, handle: withTabs },
       { path: '/start', element: <StartPage /> },
@@ -27,9 +28,21 @@ export const routes: RouteObject[] = [
       { path: '/history', element: <HistoryPage />, handle: withTabs },
       { path: '/history/:workoutId', element: <WorkoutDetailPage /> },
       { path: '/history/:workoutId/add', element: <HistoryAddExercisePage /> },
-      { path: '/progress', element: <ProgressPage />, handle: withTabs },
-      { path: '/progress/:exerciseId', element: <ExerciseProgressPage /> },
-      { path: '/settings', element: <SettingsPage /> },
+      {
+        path: '/progress',
+        lazy: async () => ({ Component: (await import('./pages/ProgressPage')).ProgressPage }),
+        handle: withTabs,
+      },
+      {
+        path: '/progress/:exerciseId',
+        lazy: async () => ({
+          Component: (await import('./pages/ExerciseProgressPage')).ExerciseProgressPage,
+        }),
+      },
+      {
+        path: '/settings',
+        lazy: async () => ({ Component: (await import('./pages/SettingsPage')).SettingsPage }),
+      },
       { path: '/routines', element: <RoutinesPage />, handle: withTabs },
       { path: '/routines/:routineId', element: <RoutineEditorPage /> },
       { path: '/routines/:routineId/add', element: <RoutineAddExercisePage /> },

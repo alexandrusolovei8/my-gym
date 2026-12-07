@@ -5,8 +5,9 @@ import type { GymLogDB } from '../database';
 import { seedExerciseId } from '../seed/seedExercises';
 import type { Routine, Workout, WorkoutSet } from '../types';
 
-/** Every demo row has an id with this prefix, so it can be removed without touching real data. */
-export const DEMO_ID_PREFIX = 'demo-';
+import { DEMO_ID_PREFIX } from './demoIds';
+
+export { DEMO_ID_PREFIX, hasDemoData, removeDemoData } from './demoIds';
 
 const DAY_MS = 86_400_000;
 const WEEKS = 16;
@@ -153,25 +154,4 @@ export function generateDemoBackup(now: number, seed = 42): Backup {
 /** Merges the demo into the database (real data is never overwritten: ids differ). */
 export async function loadDemoData(db: GymLogDB, now = Date.now()): Promise<void> {
   await importBackup(db, generateDemoBackup(now));
-}
-
-/** Whether any demo row is present. */
-export async function hasDemoData(db: GymLogDB): Promise<boolean> {
-  return (await db.workouts.where('id').startsWith(DEMO_ID_PREFIX).count()) > 0;
-}
-
-/**
- * Deletes every demo row for good (not a soft delete: demo data must not
- * linger in backups). Real data, including workouts edited by hand, stays.
- */
-export async function removeDemoData(db: GymLogDB): Promise<void> {
-  await db.transaction('rw', [db.routines, db.workouts, db.sets], async () => {
-    await Promise.all([
-      ...[db.routines, db.workouts, db.sets].map((table) =>
-        table.where('id').startsWith(DEMO_ID_PREFIX).delete(),
-      ),
-      // Sets the user added by hand to a demo workout.
-      db.sets.where('workoutId').startsWith(DEMO_ID_PREFIX).delete(),
-    ]);
-  });
 }

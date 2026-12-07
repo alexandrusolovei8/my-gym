@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
 import { db } from '@/db';
-import { hasDemoData, loadDemoData, removeDemoData } from '@/db/demo/demo';
+import { hasDemoData, removeDemoData } from '@/db/demo/demoIds';
 
 export interface DemoData {
   /** `undefined` while loading. */
@@ -16,7 +16,11 @@ export interface DemoData {
 export function useDemoData(): DemoData {
   const loaded = useLiveQuery(() => hasDemoData(db), []);
   const empty = useLiveQuery(async () => (await db.workouts.count()) === 0, []);
-  const load = useCallback(() => loadDemoData(db), []);
+  const load = useCallback(async () => {
+    // Loaded on demand: the generator and the import code are only needed here.
+    const { loadDemoData } = await import('@/db/demo/demo');
+    await loadDemoData(db);
+  }, []);
   const remove = useCallback(() => removeDemoData(db), []);
   return { loaded, empty, load, remove };
 }
