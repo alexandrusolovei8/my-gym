@@ -3,6 +3,7 @@ import type { Exercise, MuscleGroup, UUID, Workout, WorkoutSet } from '@/db/type
 import { suggestNextSet, type SetValues } from '@/lib/prefill';
 import { minRepsFromTarget } from '@/lib/routineItems';
 import { stepWeightKg, type WeightUnit } from '@/lib/units';
+import { moveId } from '@/lib/groupSets';
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'type' | 'completed'>>;
 
@@ -176,6 +177,46 @@ export function createWorkoutActions(repos: Repositories) {
       const now = Date.now();
       await repos.workouts.resume(workoutId, now);
       await repos.workouts.update(workoutId, { endedAt: now });
+    },
+
+    /**
+     * Moves an exercise one place up or down. `shownOrder` is the order on
+     * screen, so exercises never reordered before are included.
+     */
+    async moveExercise(
+      workoutId: UUID,
+      shownOrder: readonly UUID[],
+      exerciseId: UUID,
+      direction: -1 | 1,
+    ): Promise<Workout> {
+      return repos.workouts.update(workoutId, {
+        exerciseOrder: moveId(shownOrder, exerciseId, direction),
+      });
+    },
+
+    /**
+     * Swaps an exercise for another one, keeping its sets (weights, reps,
+     * completion) and its place. If the new one is already in the workout,
+     * the sets are appended to it.
+     */
+    async replaceExercise(workoutId: UUID, fromId: UUID, toId: UUID): Promise<void> {
+      if (fromId === toId) return;
+      const moving = (await setsOfExercise(workoutId, fromId)).sort((a, b) => a.order - b.order);
+      const base = nextOrder(await setsOfExercise(workoutId, toId));
+      await Promise.all(
+        moving.map((set, index) =>
+          repos.sets.update(set.id, { exerciseId: toId, order: base + index }),
+        ),
+      );
+      await repos.workouts.modify(workoutId, (workout) =>
+        workout.exerciseOrder
+          ? {
+              exerciseOrder: [
+                ...new Set(workout.exerciseOrder.map((id) => (id === fromId ? toId : id))),
+              ],
+            }
+          : {},
+      );
     },
 
     async pauseWorkout(workoutId: UUID): Promise<Workout> {

@@ -12,10 +12,17 @@ interface ExercisePickerProps {
   /** Exercises already chosen: shown as "Añadido" and not selectable. */
   addedIds: ReadonlySet<UUID>;
   onPick: (exerciseId: UUID) => Promise<void>;
+  /** Heading for screen readers and the page (defaults to "Añadir ejercicio"). */
+  title?: string;
 }
 
 /** Full-screen exercise search with muscle-group chips and "create" fallback. */
-export function ExercisePicker({ backTo, addedIds, onPick }: ExercisePickerProps) {
+export function ExercisePicker({
+  backTo,
+  addedIds,
+  onPick,
+  title = strings.exercisePicker.title,
+}: ExercisePickerProps) {
   const [query, setQuery] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -48,7 +55,7 @@ export function ExercisePicker({ backTo, addedIds, onPick }: ExercisePickerProps
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <header className="sticky top-0 z-30 flex flex-col gap-2 border-b border-slate-800 bg-slate-950/95 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 backdrop-blur">
-        <h1 className="sr-only">{strings.exercisePicker.title}</h1>
+        <h1 className="sr-only">{title}</h1>
         <div className="flex items-center gap-2">
           <Link
             to={backTo}

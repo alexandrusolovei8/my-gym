@@ -1,4 +1,4 @@
-import { groupSetsByExercise } from './groupSets';
+import { groupSetsByExercise, moveId } from './groupSets';
 
 describe('groupSetsByExercise', () => {
   it('orders exercises by when they were added and sets by order', () => {
@@ -17,5 +17,27 @@ describe('groupSetsByExercise', () => {
 
   it('returns an empty list for no sets', () => {
     expect(groupSetsByExercise([])).toEqual([]);
+  });
+});
+
+describe('manual exercise order', () => {
+  const sets = [
+    { id: 'a1', exerciseId: 'a', order: 0, createdAt: 10 },
+    { id: 'b1', exerciseId: 'b', order: 0, createdAt: 20 },
+    { id: 'c1', exerciseId: 'c', order: 0, createdAt: 30 },
+    { id: 'd1', exerciseId: 'd', order: 0, createdAt: 40 },
+  ];
+
+  it('follows the saved order, then adds new exercises by when they were added', () => {
+    const groups = groupSetsByExercise(sets, ['c', 'a', 'ghost']);
+    expect(groups.map((g) => g.exerciseId)).toEqual(['c', 'a', 'b', 'd']);
+  });
+
+  it('moves an id up or down, ignoring the edges', () => {
+    expect(moveId(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c']);
+    expect(moveId(['a', 'b', 'c'], 'b', 1)).toEqual(['a', 'c', 'b']);
+    expect(moveId(['a', 'b', 'c'], 'a', -1)).toEqual(['a', 'b', 'c']);
+    expect(moveId(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c']);
+    expect(moveId(['a', 'b'], 'x', 1)).toEqual(['a', 'b']);
   });
 });

@@ -22,6 +22,22 @@ export function removeItem(items: readonly RoutineItem[], exerciseId: string): R
   return normalizeOrder(items.filter((item) => item.exerciseId !== exerciseId));
 }
 
+/**
+ * Swaps an exercise for another, keeping its place and targets. If the new one
+ * is already in the routine, the old one is just removed.
+ */
+export function replaceItem(
+  items: readonly RoutineItem[],
+  fromId: string,
+  toId: string,
+): RoutineItem[] {
+  if (fromId === toId) return normalizeOrder(items);
+  if (items.some((item) => item.exerciseId === toId)) return removeItem(items, fromId);
+  return normalizeOrder(
+    items.map((item) => (item.exerciseId === fromId ? { ...item, exerciseId: toId } : item)),
+  );
+}
+
 /** Moves an exercise one position up (-1) or down (+1); no-op at the edges. */
 export function moveItem(
   items: readonly RoutineItem[],

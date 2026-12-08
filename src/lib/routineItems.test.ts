@@ -4,6 +4,7 @@ import {
   itemsFromWorkout,
   minRepsFromTarget,
   moveItem,
+  replaceItem,
   normalizeOrder,
   removeItem,
   repRange,
@@ -86,5 +87,23 @@ describe('minRepsFromTarget', () => {
     expect(minRepsFromTarget('10')).toBe(10);
     expect(minRepsFromTarget('AMRAP')).toBeUndefined();
     expect(minRepsFromTarget(undefined)).toBeUndefined();
+  });
+});
+
+describe('replaceItem', () => {
+  const items = [
+    { exerciseId: 'a', order: 0, targetSets: 3, targetReps: '8-12' },
+    { exerciseId: 'b', order: 1 },
+  ];
+
+  it('swaps the exercise keeping its place and targets', () => {
+    expect(replaceItem(items, 'a', 'c')).toEqual([
+      { exerciseId: 'c', order: 0, targetSets: 3, targetReps: '8-12' },
+      { exerciseId: 'b', order: 1 },
+    ]);
+  });
+
+  it('just removes the old one when the new one is already there', () => {
+    expect(replaceItem(items, 'a', 'b')).toEqual([{ exerciseId: 'b', order: 0 }]);
   });
 });

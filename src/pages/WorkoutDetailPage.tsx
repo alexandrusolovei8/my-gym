@@ -34,7 +34,8 @@ export function WorkoutDetailPage() {
     return <p className="p-6 text-slate-400">{strings.common.loading}</p>;
   }
 
-  const groups = groupSetsByExercise(sets);
+  const groups = groupSetsByExercise(sets, workout.exerciseOrder);
+  const shownOrder = groups.map((group) => group.exerciseId);
   const summary = summarizeWorkout(
     activeDurationMs(workout, workout.endedAt ?? workout.startedAt),
     sets,
@@ -102,6 +103,8 @@ export function WorkoutDetailPage() {
             sets={group.sets}
             now={workout.startedAt}
             mode="edit"
+            shownOrder={shownOrder}
+            replacePath={`/history/${workout.id}/replace/${group.exerciseId}`}
           />
         ))}
 

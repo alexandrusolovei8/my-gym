@@ -47,6 +47,7 @@ export const workoutSchema = z.object({
   endedAt: z.exactOptional(timestamp),
   pausedAt: z.exactOptional(timestamp),
   pausedMs: z.exactOptional(z.int().check(z.gte(0))),
+  exerciseOrder: z.exactOptional(z.array(id)),
   notes: z.exactOptional(z.string()),
   bodyweightKg: z.exactOptional(z.number().check(z.gte(0))),
 });

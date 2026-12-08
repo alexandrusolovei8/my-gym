@@ -31,8 +31,9 @@ export function WorkoutPage() {
     return <p className="p-6 text-slate-400">{strings.common.loading}</p>;
   }
 
-  const groups = groupSetsByExercise(sets);
+  const groups = groupSetsByExercise(sets, workout.exerciseOrder);
   const paused = isPaused(workout);
+  const shownOrder = groups.map((group) => group.exerciseId);
 
   const togglePause = async () => {
     if (paused) {
@@ -115,6 +116,8 @@ export function WorkoutPage() {
             now={now}
             target={routine?.items.find((item) => item.exerciseId === group.exerciseId)}
             liveRecords={liveRecords}
+            shownOrder={shownOrder}
+            replacePath={`/workout/replace/${group.exerciseId}`}
           />
         ))}
         <Link

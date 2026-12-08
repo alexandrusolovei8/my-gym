@@ -1,8 +1,10 @@
+import { groupSetsByExercise } from './groupSets';
 import { activeDurationMs, type WorkoutTiming } from './workoutTime';
 import { summarizeWorkout, type SummarySet, type WorkoutSummary } from './workoutSummary';
 
 interface HistoryWorkout extends WorkoutTiming {
   id: string;
+  exerciseOrder?: readonly string[] | undefined;
 }
 
 interface HistorySet extends SummarySet {
@@ -36,14 +38,9 @@ export function buildHistoryEntries<W extends HistoryWorkout>(
 
   return workouts.map((workout) => {
     const workoutSets = setsByWorkout.get(workout.id) ?? [];
-    const firstSeen = new Map<string, number>();
-    for (const set of workoutSets) {
-      const seen = firstSeen.get(set.exerciseId);
-      if (seen === undefined || set.createdAt < seen) firstSeen.set(set.exerciseId, set.createdAt);
-    }
-    const names = [...firstSeen.entries()]
-      .sort(([, a], [, b]) => a - b)
-      .map(([exerciseId]) => exerciseNames.get(exerciseId) ?? '?');
+    const names = groupSetsByExercise(workoutSets, workout.exerciseOrder).map(
+      ({ exerciseId }) => exerciseNames.get(exerciseId) ?? '?',
+    );
 
     return {
       workout,
