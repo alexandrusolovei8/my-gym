@@ -244,6 +244,7 @@ export const strings = {
     glutes: 'Glúteos',
     calves: 'Gemelos',
     core: 'Core',
+    plyometrics: 'Pliometría',
     other: 'Otros',
   } satisfies Record<MuscleGroup, string>,
   equipment: {

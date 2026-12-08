@@ -173,7 +173,8 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - **Repositorios tipados** (`src/db/repositories/`): CRUD con marcas de tiempo automáticas,
   búsqueda de ejercicios sin tener en cuenta mayúsculas ni tildes y consulta de "la última vez"
   que hiciste un ejercicio.
-- **Catálogo inicial** de ~70 ejercicios en español con ids deterministas, cargado una sola vez.
+- **Catálogo inicial** de ~90 ejercicios en español (incluida pliometría e isométricos) con ids
+  deterministas; los nuevos se añaden solos al actualizar la app.
 - Los pesos se guardan **siempre en kg**.
 
 ## Hoja de ruta

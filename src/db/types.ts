@@ -11,6 +11,7 @@ export const MUSCLE_GROUPS = [
   'glutes',
   'calves',
   'core',
+  'plyometrics',
   'other',
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
