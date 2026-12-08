@@ -130,6 +130,39 @@ describe('workoutActions', () => {
     }
   });
 
+  it('replaceExercise keeps the sets and the place, and merges into an existing exercise', async () => {
+    const workout = await actions.startWorkout();
+    await actions.addExercise(workout.id, BENCH);
+    await actions.addExercise(workout.id, ROW);
+    const [bench] = (await ctx.repos.sets.listByWorkout(workout.id)).filter(
+      (s) => s.exerciseId === BENCH,
+    );
+    if (!bench) throw new Error('expected a set');
+    await actions.updateSet(bench.id, { weightKg: 60, reps: 8, completed: true });
+    await actions.moveExercise(workout.id, [BENCH, ROW], ROW, -1);
+
+    await actions.replaceExercise(workout.id, BENCH, 'seed-press-con-mancuernas');
+    const swapped = await ctx.repos.sets.getById(bench.id);
+    expect(swapped).toMatchObject({
+      exerciseId: 'seed-press-con-mancuernas',
+      weightKg: 60,
+      reps: 8,
+      completed: true,
+    });
+    expect((await ctx.repos.workouts.getById(workout.id))?.exerciseOrder).toEqual([
+      ROW,
+      'seed-press-con-mancuernas',
+    ]);
+
+    // Into an exercise already in the workout: sets are appended after its own.
+    await actions.replaceExercise(workout.id, 'seed-press-con-mancuernas', ROW);
+    const rows = (await ctx.repos.sets.listByWorkout(workout.id)).filter(
+      (s) => s.exerciseId === ROW,
+    );
+    expect(rows.map((s) => s.order).sort()).toEqual([0, 1]);
+    expect((await ctx.repos.workouts.getById(workout.id))?.exerciseOrder).toEqual([ROW]);
+  });
+
   it('discardWorkout soft-deletes the workout and its sets', async () => {
     const workout = await actions.startWorkout();
     await actions.addExercise(workout.id, BENCH);

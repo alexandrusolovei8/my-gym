@@ -168,7 +168,10 @@ export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Prom
   const activeSets = sets.filter((s) => s.deletedAt === undefined);
 
   const rows = finished.flatMap((workout) =>
-    groupSetsByExercise(activeSets.filter((s) => s.workoutId === workout.id)).flatMap((group) =>
+    groupSetsByExercise(
+      activeSets.filter((s) => s.workoutId === workout.id),
+      workout.exerciseOrder,
+    ).flatMap((group) =>
       group.sets.map((set, index) => {
         const exercise = exerciseById.get(set.exerciseId);
         return [

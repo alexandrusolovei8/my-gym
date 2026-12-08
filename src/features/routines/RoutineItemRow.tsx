@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { NumberStepper } from '@/components/NumberStepper';
 import type { RoutineItem, UUID } from '@/db/types';
 import { useExercise } from '@/features/workout/hooks';
@@ -40,6 +41,13 @@ export function RoutineItemRow({ routineId, item, isFirst, isLast }: RoutineItem
         >
           ↓
         </button>
+        <Link
+          to={`/routines/${routineId}/replace/${item.exerciseId}`}
+          className={iconButton}
+          aria-label={strings.routines.replace(name)}
+        >
+          ⇄
+        </Link>
         <button
           type="button"
           className={`${iconButton} text-rose-400`}

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { useToastStore } from '@/components/toastStore';
@@ -22,6 +23,10 @@ interface ExerciseCardProps {
   target?: RoutineItem | undefined;
   /** setId -> personal records being set (live workout only). */
   liveRecords?: ReadonlyMap<string, RecordKind[]> | undefined;
+  /** Exercise ids in the order shown, to move this one up or down. */
+  shownOrder?: readonly UUID[];
+  /** Picker that replaces this exercise with another one. */
+  replacePath?: string;
 }
 
 type Sheet = { kind: 'exercise' } | { kind: 'set'; set: WorkoutSet; index: number } | null;
@@ -34,8 +39,15 @@ export function ExerciseCard({
   mode = 'active',
   target,
   liveRecords,
+  shownOrder,
+  replacePath,
 }: ExerciseCardProps) {
+  const navigate = useNavigate();
   const exercise = useExercise(exerciseId);
+  const position = shownOrder?.indexOf(exerciseId) ?? -1;
+  const move = (direction: -1 | 1) => {
+    if (shownOrder) void workoutActions.moveExercise(workoutId, shownOrder, exerciseId, direction);
+  };
   const unit = usePreferencesStore((state) => state.weightUnit);
   const showToast = useToastStore((state) => state.show);
 
@@ -120,6 +132,44 @@ export function ExerciseCard({
 
       <BottomSheet open={sheet?.kind === 'exercise'} title={name} onClose={closeSheet}>
         <div className="flex flex-col gap-2">
+          {shownOrder && shownOrder.length > 1 && (
+            <div className="grid grid-cols-2 gap-2">
+              {/* The sheet stays open so the exercise can be moved several places. */}
+              <Button
+                variant="secondary"
+                disabled={position <= 0}
+                onClick={() => {
+                  move(-1);
+                }}
+              >
+                ↑ {strings.workout.moveExerciseUp}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={position === -1 || position >= shownOrder.length - 1}
+                onClick={() => {
+                  move(1);
+                }}
+              >
+                ↓ {strings.workout.moveExerciseDown}
+              </Button>
+            </div>
+          )}
+          {replacePath && (
+            <>
+              <Button
+                variant="secondary"
+                block
+                onClick={() => {
+                  closeSheet();
+                  void navigate(replacePath);
+                }}
+              >
+                ⇄ {strings.workout.replaceExercise}
+              </Button>
+              <p className="text-center text-sm text-slate-400">{strings.workout.replaceHint}</p>
+            </>
+          )}
           <Button
             variant="danger"
             block

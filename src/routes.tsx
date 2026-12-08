@@ -8,6 +8,11 @@ import { RoutineAddExercisePage } from './pages/RoutineAddExercisePage';
 import { RoutineEditorPage } from './pages/RoutineEditorPage';
 import { RoutinesPage } from './pages/RoutinesPage';
 import { StartPage } from './pages/StartPage';
+import {
+  ReplaceHistoryExercisePage,
+  ReplaceRoutineExercisePage,
+  ReplaceWorkoutExercisePage,
+} from './pages/ReplaceExercisePage';
 import { RootLayout, type RouteHandle } from './pages/RootLayout';
 import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
 import { WorkoutPage } from './pages/WorkoutPage';
@@ -29,9 +34,14 @@ export const routes: RouteObject[] = [
       { path: '/start', element: <StartPage /> },
       { path: '/workout', element: <WorkoutPage /> },
       { path: '/workout/add', element: <AddExercisePage /> },
+      { path: '/workout/replace/:exerciseId', element: <ReplaceWorkoutExercisePage /> },
       { path: '/history', element: <HistoryPage />, handle: withTabs },
       { path: '/history/:workoutId', element: <WorkoutDetailPage /> },
       { path: '/history/:workoutId/add', element: <HistoryAddExercisePage /> },
+      {
+        path: '/history/:workoutId/replace/:exerciseId',
+        element: <ReplaceHistoryExercisePage />,
+      },
       {
         path: '/progress',
         lazy: async () => ({ Component: (await import('./pages/ProgressPage')).ProgressPage }),
@@ -50,6 +60,10 @@ export const routes: RouteObject[] = [
       { path: '/routines', element: <RoutinesPage />, handle: withTabs },
       { path: '/routines/:routineId', element: <RoutineEditorPage /> },
       { path: '/routines/:routineId/add', element: <RoutineAddExercisePage /> },
+      {
+        path: '/routines/:routineId/replace/:exerciseId',
+        element: <ReplaceRoutineExercisePage />,
+      },
     ],
   },
 ];

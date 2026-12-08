@@ -68,6 +68,8 @@ export interface Workout extends BaseEntity {
   pausedAt?: number;
   /** Total length of finished pauses; not counted as training time. */
   pausedMs?: number;
+  /** Exercise ids in the order the user arranged them (see `groupSetsByExercise`). */
+  exerciseOrder?: UUID[];
   notes?: string;
   bodyweightKg?: number;
 }

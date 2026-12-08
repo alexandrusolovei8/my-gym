@@ -5,6 +5,7 @@ import {
   appendItem,
   itemsFromWorkout,
   moveItem,
+  replaceItem,
   removeItem,
   updateItemTargets,
 } from '@/lib/routineItems';
@@ -61,12 +62,17 @@ export function createRoutineActions(repos: Repositories) {
       await repos.routines.restore(routineId);
     },
 
+    async replaceExercise(routineId: UUID, fromId: UUID, toId: UUID): Promise<void> {
+      await changeItems(routineId, (items) => replaceItem(items, fromId, toId));
+    },
+
     /** "Guardar como rutina": a new routine with the exercises of a workout. */
     async createFromWorkout(workoutId: UUID, name: string): Promise<Routine> {
       const sets = await repos.sets.listByWorkout(workoutId);
+      const workout = await repos.workouts.getById(workoutId);
       return repos.routines.create({
         name: name.trim(),
-        items: itemsFromWorkout(groupSetsByExercise(sets)),
+        items: itemsFromWorkout(groupSetsByExercise(sets, workout?.exerciseOrder)),
       });
     },
   };
