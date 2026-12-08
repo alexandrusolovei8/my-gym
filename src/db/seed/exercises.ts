@@ -77,6 +77,11 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
   { name: 'Sentadilla hack', muscleGroup: 'quads', equipment: 'machine' },
   { name: 'Extensión de cuádriceps', muscleGroup: 'quads', equipment: 'machine' },
   { name: 'Zancadas', muscleGroup: 'quads', equipment: 'dumbbell' },
+  // Isométricos: las "reps" se registran como segundos de aguante.
+  { name: 'Sentadilla isométrica en pared', muscleGroup: 'quads', equipment: 'bodyweight' },
+  { name: 'Sentadilla española isométrica', muscleGroup: 'quads', equipment: 'other' },
+  { name: 'Sentadilla isométrica contra pines', muscleGroup: 'quads', equipment: 'barbell' },
+  { name: 'Zancada isométrica', muscleGroup: 'quads', equipment: 'dumbbell' },
 
   // Isquiotibiales
   { name: 'Peso muerto rumano', muscleGroup: 'hamstrings', equipment: 'barbell' },
@@ -88,16 +93,24 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
     muscleGroup: 'hamstrings',
     equipment: 'barbell',
   },
+  {
+    name: 'Tirón isométrico a medio muslo (IMTP)',
+    muscleGroup: 'hamstrings',
+    equipment: 'barbell',
+  },
+  { name: 'Puente isométrico de isquios', muscleGroup: 'hamstrings', equipment: 'bodyweight' },
 
   // Glúteos
   { name: 'Hip thrust', muscleGroup: 'glutes', equipment: 'barbell' },
   { name: 'Puente de glúteos', muscleGroup: 'glutes', equipment: 'bodyweight' },
   { name: 'Patada de glúteo en polea', muscleGroup: 'glutes', equipment: 'cable' },
   { name: 'Abducción de cadera en máquina', muscleGroup: 'glutes', equipment: 'machine' },
+  { name: 'Puente de glúteos isométrico', muscleGroup: 'glutes', equipment: 'bodyweight' },
 
   // Gemelos
   { name: 'Elevación de talones de pie', muscleGroup: 'calves', equipment: 'machine' },
   { name: 'Elevación de talones sentado', muscleGroup: 'calves', equipment: 'machine' },
+  { name: 'Elevación de talones isométrica', muscleGroup: 'calves', equipment: 'bodyweight' },
 
   // Core
   { name: 'Plancha', muscleGroup: 'core', equipment: 'bodyweight' },
@@ -106,4 +119,24 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
   { name: 'Crunch en polea', muscleGroup: 'core', equipment: 'cable' },
   { name: 'Rueda abdominal', muscleGroup: 'core', equipment: 'other' },
   { name: 'Russian twist', muscleGroup: 'core', equipment: 'bodyweight' },
+
+  // Pliometría: se registran las repeticiones (saltos) por serie.
+  { name: 'Saltos al cajón (box jump)', muscleGroup: 'plyometrics', equipment: 'other' },
+  { name: 'Salto en profundidad (drop jump)', muscleGroup: 'plyometrics', equipment: 'other' },
+  {
+    name: 'Salto vertical con contramovimiento (CMJ)',
+    muscleGroup: 'plyometrics',
+    equipment: 'bodyweight',
+  },
+  { name: 'Salto de longitud a pies juntos', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Sentadilla con salto', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Sentadilla con salto con peso', muscleGroup: 'plyometrics', equipment: 'dumbbell' },
+  { name: 'Salto con barra hexagonal', muscleGroup: 'plyometrics', equipment: 'barbell' },
+  { name: 'Saltos con vallas', muscleGroup: 'plyometrics', equipment: 'other' },
+  { name: 'Saltos de tobillo (pogo jumps)', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Saltos en zancada alternos', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Saltos laterales (skater)', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Saltos a una pierna', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Multisaltos (bounding)', muscleGroup: 'plyometrics', equipment: 'bodyweight' },
+  { name: 'Lanzamiento de balón medicinal', muscleGroup: 'plyometrics', equipment: 'other' },
 ];
