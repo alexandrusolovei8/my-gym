@@ -32,4 +32,10 @@ export class ExerciseRepository extends Repository<Exercise> {
 
     return results.sort((a, b) => compareEs(a.name, b.name));
   }
+
+  /** Ids of exercises logged in seconds (their sets have no volume or 1RM). */
+  async timedIds(): Promise<Set<string>> {
+    const timed = await this.table.filter((exercise) => exercise.measure === 'time').toArray();
+    return new Set(timed.map((exercise) => exercise.id));
+  }
 }

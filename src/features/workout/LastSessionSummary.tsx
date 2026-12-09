@@ -8,10 +8,17 @@ interface LastSessionSummaryProps {
   exerciseId: UUID;
   workoutId: UUID;
   now: number;
+  /** Sets are logged in seconds. */
+  timed?: boolean;
 }
 
 /** "Última vez (hace 4 días): 60×8 · 62,5×6". */
-export function LastSessionSummary({ exerciseId, workoutId, now }: LastSessionSummaryProps) {
+export function LastSessionSummary({
+  exerciseId,
+  workoutId,
+  now,
+  timed = false,
+}: LastSessionSummaryProps) {
   const last = useLastSession(exerciseId, workoutId);
   const weight = useWeightFormat();
 
@@ -24,7 +31,13 @@ export function LastSessionSummary({ exerciseId, workoutId, now }: LastSessionSu
     <p className="text-sm text-slate-400">
       {strings.workout.lastTime(formatDaysAgo(last.workout.startedAt, now))}{' '}
       <span className="font-medium text-slate-300 tabular-nums">
-        {last.sets.map((set) => `${weight.number(set.weightKg)}×${String(set.reps)}`).join(' · ')}
+        {last.sets
+          .map((set) =>
+            timed
+              ? `${set.weightKg > 0 ? `${weight.number(set.weightKg)}×` : ''}${String(set.reps)} s`
+              : `${weight.number(set.weightKg)}×${String(set.reps)}`,
+          )
+          .join(' · ')}
       </span>
     </p>
   );

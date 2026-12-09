@@ -74,6 +74,22 @@ describe('seedExercises', () => {
     await expect(seedExercises(ctx.db, ctx.clock)).resolves.toBe(0);
   });
 
+  it('switches built-in holds to seconds once, keeping a measure the user chose', async () => {
+    const old = [
+      { name: 'Plancha', muscleGroup: 'core', equipment: 'bodyweight' },
+      { name: 'Sentadilla isométrica en pared', muscleGroup: 'quads', equipment: 'bodyweight' },
+    ] as const;
+    await seedExercises(ctx.db, ctx.clock, old);
+    await ctx.repos.exercises.update('seed-plancha', { measure: 'reps' });
+
+    await seedExercises(ctx.db, ctx.clock);
+
+    expect(
+      (await ctx.repos.exercises.getById('seed-sentadilla-isometrica-en-pared'))?.measure,
+    ).toBe('time');
+    expect((await ctx.repos.exercises.getById('seed-plancha'))?.measure).toBe('reps');
+  });
+
   it('adds only the missing entries when the catalogue grows', async () => {
     await seedExercises(ctx.db, ctx.clock, SEED_EXERCISES.slice(0, 10));
     await expect(seedExercises(ctx.db, ctx.clock)).resolves.toBe(SEED_EXERCISES.length - 10);

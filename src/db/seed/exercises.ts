@@ -1,4 +1,4 @@
-import type { Equipment, MuscleGroup } from '../types';
+import type { Equipment, MuscleGroup, SetMeasure } from '../types';
 
 export interface SeedExercise {
   /**
@@ -9,6 +9,8 @@ export interface SeedExercise {
   name: string;
   muscleGroup: MuscleGroup;
   equipment: Equipment;
+  /** `time` for holds (isometrics), logged in seconds. */
+  measure?: SetMeasure;
 }
 
 /** Built-in exercise catalogue (Spanish names). Ids are derived from the name unless fixed. */
@@ -77,11 +79,26 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
   { name: 'Sentadilla hack', muscleGroup: 'quads', equipment: 'machine' },
   { name: 'Extensión de cuádriceps', muscleGroup: 'quads', equipment: 'machine' },
   { name: 'Zancadas', muscleGroup: 'quads', equipment: 'dumbbell' },
-  // Isométricos: las "reps" se registran como segundos de aguante.
-  { name: 'Sentadilla isométrica en pared', muscleGroup: 'quads', equipment: 'bodyweight' },
-  { name: 'Sentadilla española isométrica', muscleGroup: 'quads', equipment: 'other' },
-  { name: 'Sentadilla isométrica contra pines', muscleGroup: 'quads', equipment: 'barbell' },
-  { name: 'Zancada isométrica', muscleGroup: 'quads', equipment: 'dumbbell' },
+  // Isométricos: se registran en segundos.
+  {
+    name: 'Sentadilla isométrica en pared',
+    muscleGroup: 'quads',
+    equipment: 'bodyweight',
+    measure: 'time',
+  },
+  {
+    name: 'Sentadilla española isométrica',
+    muscleGroup: 'quads',
+    equipment: 'other',
+    measure: 'time',
+  },
+  {
+    name: 'Sentadilla isométrica contra pines',
+    muscleGroup: 'quads',
+    equipment: 'barbell',
+    measure: 'time',
+  },
+  { name: 'Zancada isométrica', muscleGroup: 'quads', equipment: 'dumbbell', measure: 'time' },
 
   // Isquiotibiales
   { name: 'Peso muerto rumano', muscleGroup: 'hamstrings', equipment: 'barbell' },
@@ -97,23 +114,39 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
     name: 'Tirón isométrico a medio muslo (IMTP)',
     muscleGroup: 'hamstrings',
     equipment: 'barbell',
+    measure: 'time',
   },
-  { name: 'Puente isométrico de isquios', muscleGroup: 'hamstrings', equipment: 'bodyweight' },
+  {
+    name: 'Puente isométrico de isquios',
+    muscleGroup: 'hamstrings',
+    equipment: 'bodyweight',
+    measure: 'time',
+  },
 
   // Glúteos
   { name: 'Hip thrust', muscleGroup: 'glutes', equipment: 'barbell' },
   { name: 'Puente de glúteos', muscleGroup: 'glutes', equipment: 'bodyweight' },
   { name: 'Patada de glúteo en polea', muscleGroup: 'glutes', equipment: 'cable' },
   { name: 'Abducción de cadera en máquina', muscleGroup: 'glutes', equipment: 'machine' },
-  { name: 'Puente de glúteos isométrico', muscleGroup: 'glutes', equipment: 'bodyweight' },
+  {
+    name: 'Puente de glúteos isométrico',
+    muscleGroup: 'glutes',
+    equipment: 'bodyweight',
+    measure: 'time',
+  },
 
   // Gemelos
   { name: 'Elevación de talones de pie', muscleGroup: 'calves', equipment: 'machine' },
   { name: 'Elevación de talones sentado', muscleGroup: 'calves', equipment: 'machine' },
-  { name: 'Elevación de talones isométrica', muscleGroup: 'calves', equipment: 'bodyweight' },
+  {
+    name: 'Elevación de talones isométrica',
+    muscleGroup: 'calves',
+    equipment: 'bodyweight',
+    measure: 'time',
+  },
 
   // Core
-  { name: 'Plancha', muscleGroup: 'core', equipment: 'bodyweight' },
+  { name: 'Plancha', muscleGroup: 'core', equipment: 'bodyweight', measure: 'time' },
   { name: 'Crunch abdominal', muscleGroup: 'core', equipment: 'bodyweight' },
   { name: 'Elevación de piernas colgado', muscleGroup: 'core', equipment: 'bodyweight' },
   { name: 'Crunch en polea', muscleGroup: 'core', equipment: 'cable' },

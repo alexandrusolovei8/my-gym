@@ -1,6 +1,6 @@
 import * as z from 'zod/mini';
 import { es } from 'zod/locales';
-import { EQUIPMENT, MUSCLE_GROUPS, SET_TYPES } from '../types';
+import { EQUIPMENT, MUSCLE_GROUPS, SET_MEASURES, SET_TYPES } from '../types';
 
 // Validation messages in Spanish, like the rest of the UI.
 z.config(es());
@@ -24,6 +24,7 @@ export const exerciseSchema = z.object({
   muscleGroup: z.enum(MUSCLE_GROUPS),
   equipment: z.enum(EQUIPMENT),
   isCustom: z.boolean(),
+  measure: z.exactOptional(z.enum(SET_MEASURES)),
   notes: z.exactOptional(z.string()),
 });
 

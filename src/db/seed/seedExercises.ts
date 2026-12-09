@@ -38,16 +38,23 @@ export async function seedExercises(
         updatedAt: now,
       }));
 
-    // A built-in entry renamed in the catalogue (e.g. a clearer name).
-    const renamed = catalogue.flatMap((exercise, index) => {
+    // Built-in entries changed in the catalogue: a clearer name, or holds that
+    // are now logged in seconds. A measure the user chose is never overridden.
+    const changed = catalogue.flatMap((exercise, index) => {
       const row = existing[index];
-      return row && !row.isCustom && row.deletedAt === undefined && row.name !== exercise.name
-        ? [{ key: row.id, changes: { name: exercise.name, updatedAt: now } }]
+      if (!row || row.isCustom || row.deletedAt !== undefined) return [];
+      const changes: Partial<Exercise> = {};
+      if (row.name !== exercise.name) changes.name = exercise.name;
+      if (row.measure === undefined && exercise.measure !== undefined) {
+        changes.measure = exercise.measure;
+      }
+      return Object.keys(changes).length > 0
+        ? [{ key: row.id, changes: { ...changes, updatedAt: now } }]
         : [];
     });
 
     await db.exercises.bulkAdd(missing);
-    await db.exercises.bulkUpdate(renamed);
+    await db.exercises.bulkUpdate(changed);
     return missing.length;
   });
 }

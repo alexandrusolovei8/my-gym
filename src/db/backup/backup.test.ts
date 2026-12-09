@@ -118,11 +118,11 @@ describe('backup', () => {
     const lines = csv.slice(1).trimEnd().split(CRLF);
 
     expect(lines[0]).toBe(
-      'fecha,entrenamiento_id,ejercicio,grupo_muscular,serie,peso_kg,reps,rpe,tipo,completada,1rm_estimado_kg',
+      'fecha,entrenamiento_id,ejercicio,grupo_muscular,serie,peso_kg,reps,segundos,rpe,tipo,completada,1rm_estimado_kg',
     );
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toMatch(/,Press de banca,chest,1,60,8,,normal,true,76$/);
-    expect(lines[2]).toMatch(/,Press de banca,chest,2,62.5,6,,normal,false,75$/);
+    expect(lines[1]).toMatch(/,Press de banca,chest,1,60,8,,,normal,true,76$/);
+    expect(lines[2]).toMatch(/,Press de banca,chest,2,62.5,6,,,normal,false,75$/);
     expect(lines[1]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2},/);
   });
 
@@ -131,6 +131,6 @@ describe('backup', () => {
     const lines = (await exportSetsCsv(source.db, 'lb')).slice(1).trimEnd().split(CRLF);
     expect(lines[0]).toContain(',peso_lb,');
     expect(lines[0]).toMatch(/,1rm_estimado_lb$/);
-    expect(lines[1]).toMatch(/,Press de banca,chest,1,132.25,8,,normal,true,167.5$/);
+    expect(lines[1]).toMatch(/,Press de banca,chest,1,132.25,8,,,normal,true,167.5$/);
   });
 });

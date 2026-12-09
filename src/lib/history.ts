@@ -28,6 +28,7 @@ export function buildHistoryEntries<W extends HistoryWorkout>(
   workouts: readonly W[],
   sets: readonly HistorySet[],
   exerciseNames: ReadonlyMap<string, string>,
+  timedExerciseIds: ReadonlySet<string> = new Set(),
 ): HistoryEntry<W>[] {
   const setsByWorkout = new Map<string, HistorySet[]>();
   for (const set of sets) {
@@ -47,6 +48,7 @@ export function buildHistoryEntries<W extends HistoryWorkout>(
       summary: summarizeWorkout(
         activeDurationMs(workout, workout.endedAt ?? workout.startedAt),
         workoutSets,
+        timedExerciseIds,
       ),
       exerciseNames: names,
     };

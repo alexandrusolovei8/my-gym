@@ -40,11 +40,17 @@ export interface BaseEntity {
   deletedAt?: number;
 }
 
+export const SET_MEASURES = ['reps', 'time'] as const;
+/** What a set's `reps` counts: repetitions, or seconds held (isometrics). */
+export type SetMeasure = (typeof SET_MEASURES)[number];
+
 export interface Exercise extends BaseEntity {
   name: string;
   muscleGroup: MuscleGroup;
   equipment: Equipment;
   isCustom: boolean;
+  /** Missing means `reps`. With `time`, each set's `reps` holds seconds. */
+  measure?: SetMeasure;
   notes?: string;
 }
 

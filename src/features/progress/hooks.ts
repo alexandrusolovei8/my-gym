@@ -20,9 +20,15 @@ async function loadPerformedSets(exerciseId?: UUID): Promise<{
 }> {
   const workouts = await repositories.workouts.listFinished();
   const startedAt = new Map(workouts.map((w) => [w.id, w.startedAt]));
-  const raw = exerciseId
-    ? (await repositories.sets.listByExercise(exerciseId)).filter((s) => startedAt.has(s.workoutId))
-    : await repositories.sets.listByWorkouts([...startedAt.keys()]);
+  // Holds logged in seconds have no weight records or 1RM.
+  const timed = await repositories.exercises.timedIds();
+  const raw = (
+    exerciseId
+      ? (await repositories.sets.listByExercise(exerciseId)).filter((s) =>
+          startedAt.has(s.workoutId),
+        )
+      : await repositories.sets.listByWorkouts([...startedAt.keys()])
+  ).filter((s) => !timed.has(s.exerciseId));
   const sets = raw.map((set) => ({ ...set, performedAt: startedAt.get(set.workoutId) ?? 0 }));
   return { sets, workoutTimes: workouts.map((w) => w.startedAt) };
 }
@@ -103,7 +109,10 @@ export function useExerciseProgress(exerciseId: UUID): ExerciseProgress | null |
 export function useLiveRecords(workoutId: UUID | undefined): Map<string, RecordKind[]> {
   const records = useLiveQuery(async () => {
     if (!workoutId) return new Map<string, RecordKind[]>();
-    const current = await repositories.sets.listByWorkout(workoutId);
+    const timed = await repositories.exercises.timedIds();
+    const current = (await repositories.sets.listByWorkout(workoutId)).filter(
+      (s) => !timed.has(s.exerciseId),
+    );
     const exerciseIds = [...new Set(current.map((s) => s.exerciseId))];
     const finished = new Set((await repositories.workouts.listFinished()).map((w) => w.id));
     const previous = (

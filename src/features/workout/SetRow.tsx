@@ -1,6 +1,6 @@
 import { NumberStepper } from '@/components/NumberStepper';
-import type { WorkoutSet } from '@/db/types';
-import { REPS_STEP } from '@/features/settings/defaults';
+import type { SetMeasure, WorkoutSet } from '@/db/types';
+import { REPS_STEP, SECONDS_STEP } from '@/features/settings/defaults';
 import { useWeightFormat } from '@/features/settings/useWeightFormat';
 import { formatWeight } from '@/lib/format';
 import { fromDisplayWeight, WEIGHT_STEP } from '@/lib/units';
@@ -22,6 +22,8 @@ interface SetRowProps {
   startsRestTimer?: boolean;
   /** Personal records this set is setting right now (🏆 badge). */
   recordKinds?: readonly RecordKind[] | undefined;
+  /** `time`: the second number is seconds held instead of reps. */
+  measure?: SetMeasure | undefined;
 }
 
 export function SetRow({
@@ -31,7 +33,9 @@ export function SetRow({
   onDelete,
   startsRestTimer = true,
   recordKinds,
+  measure = 'reps',
 }: SetRowProps) {
+  const timed = measure === 'time';
   const isRecord = recordKinds !== undefined && recordKinds.length > 0;
   const recordLabel = isRecord
     ? strings.progress.recordBadge(
@@ -100,8 +104,8 @@ export function SetRow({
         />
         <NumberStepper
           value={set.reps}
-          step={REPS_STEP}
-          label={strings.workout.repsLabel(index)}
+          step={timed ? SECONDS_STEP : REPS_STEP}
+          label={timed ? strings.workout.secondsLabel(index) : strings.workout.repsLabel(index)}
           onChange={(reps) => void workoutActions.updateSet(set.id, { reps })}
           onStep={(delta) => void workoutActions.stepReps(set.id, delta)}
         />

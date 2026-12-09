@@ -18,6 +18,7 @@ const iconButton =
 export function RoutineItemRow({ routineId, item, isFirst, isLast }: RoutineItemRowProps) {
   const exercise = useExercise(item.exerciseId);
   const name = exercise?.name ?? strings.common.loading;
+  const timed = exercise?.measure === 'time';
 
   return (
     <li className="rounded-2xl bg-slate-900 p-2.5">
@@ -76,12 +77,22 @@ export function RoutineItemRow({ routineId, item, isFirst, isLast }: RoutineItem
           />
         </div>
         <label className="flex flex-col text-xs font-medium text-slate-400 uppercase">
-          <span className="mb-1">{strings.routines.targetReps}</span>
+          <span className="mb-1">
+            {timed ? strings.routines.targetSeconds : strings.routines.targetReps}
+          </span>
           <input
             key={item.targetReps ?? ''}
             defaultValue={item.targetReps ?? ''}
-            placeholder={strings.routines.targetRepsPlaceholder}
-            aria-label={strings.routines.targetRepsLabel(name)}
+            placeholder={
+              timed
+                ? strings.routines.targetSecondsPlaceholder
+                : strings.routines.targetRepsPlaceholder
+            }
+            aria-label={
+              timed
+                ? strings.routines.targetSecondsLabel(name)
+                : strings.routines.targetRepsLabel(name)
+            }
             className="min-h-11 rounded-lg bg-slate-800 px-3 text-center text-lg font-semibold text-slate-100 normal-case placeholder:text-slate-600 focus:outline-2 focus:outline-emerald-400"
             onBlur={(event) =>
               void routineActions.setTargets(routineId, item.exerciseId, {

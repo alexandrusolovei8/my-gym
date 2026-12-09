@@ -8,7 +8,7 @@ import { useToastStore } from '@/components/toastStore';
 import { useWorkout } from '@/features/history/hooks';
 import { routineActions } from '@/features/routines/routineActions';
 import { ExerciseCard } from '@/features/workout/ExerciseCard';
-import { useWorkoutSets } from '@/features/workout/hooks';
+import { useTimedExerciseIds, useWorkoutSets } from '@/features/workout/hooks';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { WorkoutStats } from '@/features/workout/WorkoutStats';
 import { formatShortDate, formatWorkoutDate } from '@/lib/dates';
@@ -22,6 +22,7 @@ export function WorkoutDetailPage() {
   const navigate = useNavigate();
   const workout = useWorkout(workoutId);
   const sets = useWorkoutSets(workoutId);
+  const timed = useTimedExerciseIds();
   const showToast = useToastStore((state) => state.show);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const closeConfirm = useCallback(() => {
@@ -39,6 +40,7 @@ export function WorkoutDetailPage() {
   const summary = summarizeWorkout(
     activeDurationMs(workout, workout.endedAt ?? workout.startedAt),
     sets,
+    timed,
   );
 
   const deleteWorkout = async () => {
