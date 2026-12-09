@@ -16,6 +16,10 @@ export const MUSCLE_GROUPS = [
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
+export function isMuscleGroup(value: string): value is MuscleGroup {
+  return (MUSCLE_GROUPS as readonly string[]).includes(value);
+}
+
 export const EQUIPMENT = [
   'barbell',
   'dumbbell',

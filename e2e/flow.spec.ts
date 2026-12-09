@@ -7,7 +7,7 @@ async function trainBench(page: Page, weightKg: number) {
   await page.getByRole('button', { name: /Empezar entrenamiento/ }).click();
   await page.getByRole('link', { name: /Añadir ejercicio/ }).click();
   await page.getByRole('searchbox').fill('banca');
-  await page.getByRole('button', { name: /^Press de banca\s*Barra$/ }).click();
+  await page.getByRole('button', { name: /^Press de banca\s*Pecho · Barra$/ }).click();
 
   const bench = page.getByRole('region', { name: 'Press de banca' });
   const weight = bench.getByRole('textbox', { name: 'Peso de la serie 1 en kg' });
@@ -91,7 +91,7 @@ test('swipe a set to the left to delete it, then undo', async ({ page }) => {
   await page.getByRole('button', { name: /Empezar entrenamiento/ }).click();
   await page.getByRole('link', { name: /Añadir ejercicio/ }).click();
   await page.getByRole('searchbox').fill('banca');
-  await page.getByRole('button', { name: /^Press de banca\s*Barra$/ }).click();
+  await page.getByRole('button', { name: /^Press de banca\s*Pecho · Barra$/ }).click();
   const bench = page.getByRole('region', { name: 'Press de banca' });
   await bench.getByRole('button', { name: /Añadir serie/ }).click();
   await expect(bench.getByRole('listitem')).toHaveCount(2);

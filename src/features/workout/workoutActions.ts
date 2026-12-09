@@ -220,6 +220,10 @@ export function createWorkoutActions(repos: Repositories) {
     },
 
     /** Log an exercise in seconds (holds) or reps, everywhere. */
+    async setExerciseMuscleGroup(exerciseId: UUID, muscleGroup: MuscleGroup): Promise<Exercise> {
+      return repos.exercises.update(exerciseId, { muscleGroup });
+    },
+
     async setExerciseMeasure(exerciseId: UUID, measure: SetMeasure): Promise<Exercise> {
       return repos.exercises.update(exerciseId, { measure });
     },
@@ -239,12 +243,14 @@ export function createWorkoutActions(repos: Repositories) {
     async createCustomExercise(
       name: string,
       muscleGroup: MuscleGroup = 'other',
+      measure: SetMeasure = 'reps',
     ): Promise<Exercise> {
       return repos.exercises.create({
         name: name.trim(),
         muscleGroup,
         equipment: 'other',
         isCustom: true,
+        ...(measure === 'time' && { measure }),
       });
     },
   };

@@ -1,4 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { db } from '@/db';
+import { workoutActions } from '@/features/workout/workoutActions';
 import { useRestTimerStore } from '@/features/workout/restTimerStore';
 import { renderApp, resetAppDatabase } from './renderApp';
 
@@ -17,7 +19,9 @@ describe('active workout flow', () => {
     // Add an exercise through the search screen.
     await user.click(screen.getByRole('link', { name: /Añadir ejercicio/ }));
     await user.type(await screen.findByRole('searchbox', { name: 'Buscar ejercicio' }), 'banca');
-    await user.click(await screen.findByRole('button', { name: /^Press de banca\s*Barra$/ }));
+    await user.click(
+      await screen.findByRole('button', { name: /^Press de banca\s*Pecho · Barra$/ }),
+    );
 
     const card = await screen.findByRole('region', { name: 'Press de banca' });
     expect(await within(card).findByText('Primera vez con este ejercicio')).toBeInTheDocument();
@@ -77,7 +81,9 @@ describe('active workout flow', () => {
     await third.user.click(await screen.findByRole('button', { name: /Empezar entrenamiento/ }));
     await third.user.click(await screen.findByRole('link', { name: /Añadir ejercicio/ }));
     await third.user.type(await screen.findByRole('searchbox'), 'press de banca');
-    await third.user.click(await screen.findByRole('button', { name: /^Press de banca\s*Barra$/ }));
+    await third.user.click(
+      await screen.findByRole('button', { name: /^Press de banca\s*Pecho · Barra$/ }),
+    );
 
     const newCard = await screen.findByRole('region', { name: 'Press de banca' });
     expect(await within(newCard).findByText('5×8')).toBeInTheDocument();
@@ -105,9 +111,35 @@ describe('active workout flow', () => {
     await user.click(await screen.findByRole('link', { name: /Añadir ejercicio/ }));
     await user.type(await screen.findByRole('searchbox'), 'Press Landmine');
 
+    // Filtering by a group first pre-selects it as the new exercise's category.
+    await user.click(screen.getByRole('button', { name: 'Hombros' }));
     await user.click(await screen.findByRole('button', { name: /Crear «Press Landmine»/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nuevo ejercicio: Press Landmine' });
+    const category = within(sheet).getByRole('combobox', { name: 'Categoría' });
+    expect(category).toHaveValue('shoulders');
+    await user.selectOptions(category, 'Pecho');
+    await user.click(within(sheet).getByRole('button', { name: 'Segundos' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Crear y añadir' }));
 
-    expect(await screen.findByRole('region', { name: 'Press Landmine' })).toBeInTheDocument();
+    const card = await screen.findByRole('region', { name: 'Press Landmine' });
+    expect(within(card).getByText('seg')).toBeInTheDocument();
+    const created = await db.exercises.where('name').equals('Press Landmine').first();
+    expect(created).toMatchObject({ muscleGroup: 'chest', measure: 'time', isCustom: true });
+  });
+
+  it('changes an exercise category from its options menu', async () => {
+    const workout = await workoutActions.startWorkout();
+    await workoutActions.addExercise(workout.id, 'seed-press-de-banca');
+    const { user } = renderApp('/workout');
+
+    const bench = await screen.findByRole('region', { name: 'Press de banca' });
+    await user.click(within(bench).getByRole('button', { name: 'Opciones de Press de banca' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Press de banca' });
+    await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Categoría' }), 'Espalda');
+
+    await waitFor(async () => {
+      expect((await db.exercises.get('seed-press-de-banca'))?.muscleGroup).toBe('back');
+    });
   });
 });
 
