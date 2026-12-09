@@ -66,6 +66,7 @@ export function ExerciseCard({
   }, []);
 
   const name = exercise?.name ?? strings.common.loading;
+  const timed = exercise?.measure === 'time';
 
   return (
     <section className="rounded-2xl bg-slate-900 p-2.5" aria-label={name}>
@@ -76,13 +77,18 @@ export function ExerciseCard({
             <p className="text-sm text-sky-300">
               {strings.workout.target(
                 target.targetReps
-                  ? `${String(target.targetSets)} × ${target.targetReps}`
+                  ? `${String(target.targetSets)} × ${target.targetReps}${timed ? ' s' : ''}`
                   : String(target.targetSets),
               )}
             </p>
           )}
           {mode === 'active' && (
-            <LastSessionSummary exerciseId={exerciseId} workoutId={workoutId} now={now} />
+            <LastSessionSummary
+              exerciseId={exerciseId}
+              workoutId={workoutId}
+              now={now}
+              timed={timed}
+            />
           )}
         </div>
         <button
@@ -103,13 +109,14 @@ export function ExerciseCard({
       >
         <span>#</span>
         <span>{unit}</span>
-        <span>{strings.workout.columns.reps}</span>
+        <span>{timed ? strings.workout.columns.seconds : strings.workout.columns.reps}</span>
         <span>✓</span>
       </div>
       <ol className="flex flex-col gap-1">
         {sets.map((set, position) => (
           <SetRow
             key={set.id}
+            measure={exercise?.measure}
             set={set}
             index={position + 1}
             startsRestTimer={mode === 'active'}
@@ -154,6 +161,20 @@ export function ExerciseCard({
                 ↓ {strings.workout.moveExerciseDown}
               </Button>
             </div>
+          )}
+          {exercise && (
+            <>
+              <Button
+                variant="secondary"
+                block
+                onClick={() => {
+                  void workoutActions.setExerciseMeasure(exercise.id, timed ? 'reps' : 'time');
+                }}
+              >
+                {timed ? strings.workout.measureReps : strings.workout.measureTime}
+              </Button>
+              <p className="text-center text-sm text-slate-400">{strings.workout.measureHint}</p>
+            </>
           )}
           {replacePath && (
             <>

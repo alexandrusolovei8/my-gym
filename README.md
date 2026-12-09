@@ -58,6 +58,8 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
   ejercicio, peso máximo, **1RM estimado** (Epley) y mejor serie, con gráficas por periodo
   (3 meses, 6 meses, 1 año, todo) y el historial de récords.
 - 🏆 Aviso de **récord personal en directo** al completar una serie durante el entrenamiento.
+- **Isométricos por tiempo:** las series de aguante (plancha, sentadilla en pared…) se registran en
+  segundos y no cuentan para el volumen ni el 1RM; cualquier ejercicio se puede cambiar a tiempo.
 - **kg o lb** a elegir en Ajustes: los datos siempre se guardan en kg y los steppers saltan de
   2,5 kg o de 5 lb.
 - **Modo demo** con datos de ejemplo que se borran sin tocar tus datos.

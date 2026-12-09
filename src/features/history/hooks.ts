@@ -11,7 +11,8 @@ export function useWorkoutHistory(): HistoryEntry<Workout>[] | undefined {
     const exerciseIds = [...new Set(sets.map((set) => set.exerciseId))];
     const exercises = await repositories.exercises.getMany(exerciseIds);
     const names = new Map(exercises.map((exercise) => [exercise.id, exercise.name]));
-    return buildHistoryEntries(workouts, sets, names);
+    const timed = new Set(exercises.filter((e) => e.measure === 'time').map((e) => e.id));
+    return buildHistoryEntries(workouts, sets, names, timed);
   }, []);
 }
 

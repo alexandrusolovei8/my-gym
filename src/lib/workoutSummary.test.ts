@@ -20,6 +20,16 @@ describe('summarizeWorkout', () => {
     });
   });
 
+  it('leaves exercises logged in seconds out of the volume', () => {
+    const summary = summarizeWorkout(
+      0,
+      [set(), set({ exerciseId: 'wall-sit', reps: 45 })],
+      new Set(['wall-sit']),
+    );
+    expect(summary.volumeKg).toBe(600);
+    expect(summary.completedSets).toBe(2);
+  });
+
   it('counts exercises and sets and sums the volume of completed working sets', () => {
     const summary = summarizeWorkout(3_600_000, [
       set(),

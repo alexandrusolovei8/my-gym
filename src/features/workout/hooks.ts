@@ -29,3 +29,10 @@ export function useLastSession(
 export function useExercise(exerciseId: UUID): Exercise | undefined {
   return useLiveQuery(() => repositories.exercises.getById(exerciseId), [exerciseId]);
 }
+
+/** Ids of exercises logged in seconds (no volume, no 1RM). */
+export function useTimedExerciseIds(): ReadonlySet<string> {
+  return useLiveQuery(() => repositories.exercises.timedIds(), []) ?? EMPTY_IDS;
+}
+
+const EMPTY_IDS: ReadonlySet<string> = new Set();

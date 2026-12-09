@@ -1,5 +1,5 @@
 import { repositories, type Repositories } from '@/db';
-import type { Exercise, MuscleGroup, UUID, Workout, WorkoutSet } from '@/db/types';
+import type { Exercise, MuscleGroup, SetMeasure, UUID, Workout, WorkoutSet } from '@/db/types';
 import { suggestNextSet, type SetValues } from '@/lib/prefill';
 import { minRepsFromTarget } from '@/lib/routineItems';
 import { stepWeightKg, type WeightUnit } from '@/lib/units';
@@ -217,6 +217,11 @@ export function createWorkoutActions(repos: Repositories) {
             }
           : {},
       );
+    },
+
+    /** Log an exercise in seconds (holds) or reps, everywhere. */
+    async setExerciseMeasure(exerciseId: UUID, measure: SetMeasure): Promise<Exercise> {
+      return repos.exercises.update(exerciseId, { measure });
     },
 
     async pauseWorkout(workoutId: UUID): Promise<Workout> {

@@ -4,6 +4,7 @@ import type { Workout, WorkoutSet } from '@/db/types';
 import { strings } from '@/lib/strings';
 import { activeDurationMs } from '@/lib/workoutTime';
 import { summarizeWorkout } from '@/lib/workoutSummary';
+import { useTimedExerciseIds } from './hooks';
 import { WorkoutStats } from './WorkoutStats';
 
 interface FinishWorkoutSheetProps {
@@ -25,7 +26,8 @@ export function FinishWorkoutSheet({
   onFinish,
   onDiscard,
 }: FinishWorkoutSheetProps) {
-  const summary = summarizeWorkout(activeDurationMs(workout, now), sets);
+  const timed = useTimedExerciseIds();
+  const summary = summarizeWorkout(activeDurationMs(workout, now), sets, timed);
 
   return (
     <BottomSheet open={open} title={strings.finish.title} onClose={onClose}>
