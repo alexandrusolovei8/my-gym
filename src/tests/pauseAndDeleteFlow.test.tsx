@@ -73,4 +73,24 @@ describe('deleting a set', () => {
       expect(within(bench).getAllByRole('listitem')).toHaveLength(2);
     });
   });
+
+  it('removes the last set with the "Quitar serie" button', async () => {
+    const workout = await workoutActions.startWorkout();
+    await workoutActions.addExercise(workout.id, 'seed-press-de-banca');
+    await workoutActions.addSet(workout.id, 'seed-press-de-banca');
+    const { user } = renderApp('/workout');
+
+    const bench = await screen.findByRole('region', { name: 'Press de banca' });
+    await waitFor(() => {
+      expect(within(bench).getAllByRole('listitem')).toHaveLength(2);
+    });
+    await user.click(within(bench).getByRole('button', { name: 'Quitar serie (la última)' }));
+    await waitFor(() => {
+      expect(within(bench).getAllByRole('listitem')).toHaveLength(1);
+    });
+    expect(await screen.findByRole('status')).toHaveTextContent('Serie 2 borrada');
+
+    // The last set stays: removing the exercise itself lives in its ⋯ menu.
+    expect(within(bench).getByRole('button', { name: 'Quitar serie (la última)' })).toBeDisabled();
+  });
 });

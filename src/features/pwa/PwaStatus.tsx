@@ -9,13 +9,33 @@ import { strings } from '@/lib/strings';
  * - once the app is cached: a short "ready offline" toast;
  * - when a new version is waiting: a banner to update (never automatic, so a
  *   reload never interrupts a set).
+ *
+ * An installed iOS PWA can stay in memory for days without navigating, so the
+ * browser never checks for a new service worker on its own. We check hourly
+ * and every time the app comes back to the foreground.
  */
+const UPDATE_CHECK_MS = 60 * 60 * 1000;
+
+function watchForUpdates(registration: ServiceWorkerRegistration): void {
+  const check = () => {
+    if (navigator.onLine) void registration.update().catch(() => undefined);
+  };
+  setInterval(check, UPDATE_CHECK_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check();
+  });
+}
+
 export function PwaStatus() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      if (registration) watchForUpdates(registration);
+    },
+  });
   const showToast = useToastStore((state) => state.show);
 
   useEffect(() => {

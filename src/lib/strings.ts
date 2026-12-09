@@ -47,6 +47,8 @@ export const strings = {
     empty: 'Añade tu primer ejercicio para empezar.',
     addExercise: 'Añadir ejercicio',
     addSet: 'Añadir serie',
+    removeSet: 'Quitar serie',
+    removeLastSetLabel: 'Quitar serie (la última)',
     exerciseOptions: (name: string): string => `Opciones de ${name}`,
     removeExercise: 'Quitar ejercicio',
     moveExerciseUp: 'Subir ejercicio',
