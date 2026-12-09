@@ -129,13 +129,22 @@ export function ExerciseCard({
         ))}
       </ol>
 
-      <Button
-        variant="ghost"
-        className="mt-2 w-full"
-        onClick={() => void workoutActions.addSet(workoutId, exerciseId)}
-      >
-        + {strings.workout.addSet}
-      </Button>
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2">
+        <Button
+          variant="ghost"
+          disabled={sets.length <= 1}
+          aria-label={strings.workout.removeLastSetLabel}
+          onClick={() => {
+            const last = sets.at(-1);
+            if (last) deleteSet(last, sets.length);
+          }}
+        >
+          − {strings.workout.removeSet}
+        </Button>
+        <Button variant="ghost" onClick={() => void workoutActions.addSet(workoutId, exerciseId)}>
+          + {strings.workout.addSet}
+        </Button>
+      </div>
 
       <BottomSheet open={sheet?.kind === 'exercise'} title={name} onClose={closeSheet}>
         <div className="flex flex-col gap-2">
