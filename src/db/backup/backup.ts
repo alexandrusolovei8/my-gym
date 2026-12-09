@@ -145,6 +145,7 @@ export const setsCsvHeader = (unit: WeightUnit) =>
     'serie',
     `peso_${unit}`,
     'reps',
+    'segundos',
     'rpe',
     'tipo',
     'completada',
@@ -162,6 +163,7 @@ export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Prom
     db.exercises.toArray(),
   ]);
   const exerciseById = new Map(exercises.map((e) => [e.id, e]));
+  const isTimed = (exerciseId: string) => exerciseById.get(exerciseId)?.measure === 'time';
   const finished = workouts
     .filter((w) => w.deletedAt === undefined && w.endedAt !== undefined)
     .sort((a, b) => a.startedAt - b.startedAt);
@@ -181,11 +183,14 @@ export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Prom
           exercise?.muscleGroup ?? '',
           index + 1,
           toDisplayWeight(set.weightKg, unit),
-          set.reps,
+          isTimed(set.exerciseId) ? '' : set.reps,
+          isTimed(set.exerciseId) ? set.reps : '',
           set.rpe,
           set.type,
           set.completed,
-          toDisplayWeight(estimateOneRepMax(set.weightKg, set.reps), unit),
+          isTimed(set.exerciseId)
+            ? ''
+            : toDisplayWeight(estimateOneRepMax(set.weightKg, set.reps), unit),
         ];
       }),
     ),
