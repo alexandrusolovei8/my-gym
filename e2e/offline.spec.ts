@@ -23,7 +23,7 @@ test('works offline after the first visit, including deep links and saved data',
   await page.getByRole('button', { name: /Empezar entrenamiento/ }).click();
   await page.getByRole('link', { name: /Añadir ejercicio/ }).click();
   await page.getByRole('searchbox').fill('sentadilla');
-  await page.getByRole('button', { name: /^Sentadilla\s*Barra$/ }).click();
+  await page.getByRole('button', { name: /^Sentadilla\s*Cuádriceps · Barra$/ }).click();
   await expect(page.getByRole('region', { name: 'Sentadilla' })).toBeVisible();
 
   // Cut the network: the app shell, client routes and IndexedDB data still work.

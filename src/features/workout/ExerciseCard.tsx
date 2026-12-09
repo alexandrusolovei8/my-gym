@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { useToastStore } from '@/components/toastStore';
 import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
+import { MuscleGroupSelect } from '@/features/exercises/MuscleGroupSelect';
 import { usePreferencesStore } from '@/features/settings/preferencesStore';
 import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
@@ -183,6 +184,13 @@ export function ExerciseCard({
                 {timed ? strings.workout.measureReps : strings.workout.measureTime}
               </Button>
               <p className="text-center text-sm text-slate-400">{strings.workout.measureHint}</p>
+              <MuscleGroupSelect
+                value={exercise.muscleGroup}
+                onChange={(group) => {
+                  void workoutActions.setExerciseMuscleGroup(exercise.id, group);
+                }}
+              />
+              <p className="text-center text-sm text-slate-400">{strings.workout.categoryHint}</p>
             </>
           )}
           {replacePath && (

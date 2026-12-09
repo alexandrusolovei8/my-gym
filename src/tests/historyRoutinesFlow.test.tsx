@@ -25,8 +25,8 @@ describe('routines and history flow', () => {
     await user.type(name, 'Torso A{Enter}');
 
     for (const [query, exercise] of [
-      ['banca', /^Press de banca\s*Barra$/],
-      ['remo con barra', /^Remo con barra\s*Barra$/],
+      ['banca', /^Press de banca\s*Pecho · Barra$/],
+      ['remo con barra', /^Remo con barra\s*Espalda · Barra$/],
     ] as const) {
       await user.click(screen.getByRole('link', { name: /Añadir ejercicio/ }));
       await user.type(await screen.findByRole('searchbox'), query);
@@ -121,7 +121,9 @@ describe('routines and history flow', () => {
     await user.click(await screen.findByRole('button', { name: /Nueva rutina/ }));
     await user.click(await screen.findByRole('link', { name: /Añadir ejercicio/ }));
     await user.type(await screen.findByRole('searchbox'), 'sentadilla');
-    await user.click(await screen.findByRole('button', { name: /^Sentadilla\s*Barra$/ }));
+    await user.click(
+      await screen.findByRole('button', { name: /^Sentadilla\s*Cuádriceps · Barra$/ }),
+    );
     await screen.findByRole('textbox', { name: 'Nombre de la rutina' });
 
     await user.click(screen.getByRole('link', { name: 'Volver' }));

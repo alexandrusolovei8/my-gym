@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MUSCLE_GROUPS, type MuscleGroup, type UUID } from '@/db/types';
+import { BottomSheet } from '@/components/BottomSheet';
+import { Button } from '@/components/Button';
+import { MUSCLE_GROUPS, type MuscleGroup, type SetMeasure, type UUID } from '@/db/types';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { normalizeText } from '@/lib/text';
 import { strings } from '@/lib/strings';
+import { MuscleGroupSelect } from './MuscleGroupSelect';
 import { useExerciseSearch } from './useExerciseSearch';
 
 interface ExercisePickerProps {
@@ -26,6 +29,14 @@ export function ExercisePicker({
   const [query, setQuery] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
+  // Creating asks for the category (prefilled from the active filter) and
+  // whether it is logged in reps or seconds, so it shows up under that filter.
+  const [draft, setDraft] = useState<{ muscleGroup: MuscleGroup; measure: SetMeasure } | null>(
+    null,
+  );
+  const closeDraft = useCallback(() => {
+    setDraft(null);
+  }, []);
 
   const results = useExerciseSearch({
     query,
@@ -45,7 +56,13 @@ export function ExercisePicker({
   const pick = onPick;
 
   const createAndPick = async () => {
-    const exercise = await workoutActions.createCustomExercise(trimmed, muscleGroup);
+    if (!draft) return;
+    const exercise = await workoutActions.createCustomExercise(
+      trimmed,
+      draft.muscleGroup,
+      draft.measure,
+    );
+    setDraft(null);
     await pick(exercise.id);
   };
 
@@ -127,10 +144,10 @@ export function ExercisePicker({
                       onClick={() => void pick(exercise.id)}
                     >
                       <span className="text-slate-100">{exercise.name}</span>
-                      <span className="shrink-0 text-sm text-slate-400">
+                      <span className="shrink-0 text-right text-sm text-slate-400">
                         {isAdded
                           ? `✓ ${strings.exercisePicker.alreadyAdded}`
-                          : strings.equipment[exercise.equipment]}
+                          : `${strings.muscleGroups[exercise.muscleGroup]} · ${strings.equipment[exercise.equipment]}`}
                       </span>
                     </button>
                   </li>
@@ -141,7 +158,9 @@ export function ExercisePicker({
               <button
                 type="button"
                 className="mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 font-semibold text-emerald-400 focus-visible:outline-2 focus-visible:outline-emerald-400"
-                onClick={() => void createAndPick()}
+                onClick={() => {
+                  setDraft({ muscleGroup: muscleGroup ?? 'other', measure: 'reps' });
+                }}
               >
                 + {strings.exercisePicker.create(trimmed)}
               </button>
@@ -149,6 +168,58 @@ export function ExercisePicker({
           </>
         )}
       </main>
+
+      <BottomSheet
+        open={draft !== null}
+        title={strings.exercisePicker.newExerciseTitle(trimmed)}
+        onClose={closeDraft}
+      >
+        {draft && (
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void createAndPick();
+            }}
+          >
+            <MuscleGroupSelect
+              value={draft.muscleGroup}
+              onChange={(group) => {
+                setDraft({ ...draft, muscleGroup: group });
+              }}
+            />
+            <fieldset className="flex flex-col gap-1">
+              <legend className="mb-1 text-sm font-medium text-slate-300">
+                {strings.exercisePicker.measureLabel}
+              </legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(['reps', 'time'] as const).map((measure) => (
+                  <button
+                    key={measure}
+                    type="button"
+                    aria-pressed={draft.measure === measure}
+                    className={chip(draft.measure === measure)}
+                    onClick={() => {
+                      setDraft({ ...draft, measure });
+                    }}
+                  >
+                    {measure === 'time'
+                      ? strings.exercisePicker.measureTime
+                      : strings.exercisePicker.measureReps}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <p className="text-sm text-slate-400">{strings.exercisePicker.categoryHint}</p>
+            <Button type="submit" block>
+              {strings.exercisePicker.createAndAdd}
+            </Button>
+            <Button type="button" variant="secondary" block onClick={closeDraft}>
+              {strings.common.cancel}
+            </Button>
+          </form>
+        )}
+      </BottomSheet>
     </div>
   );
 }
