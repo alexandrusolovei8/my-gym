@@ -244,6 +244,16 @@ export const strings = {
     storageUsage: (used: string): string => `Espacio usado: ${used}`,
     about: 'Acerca de',
     sourceCode: 'Código fuente en GitHub',
+    version: (build: string): string => `Versión ${build}`,
+  },
+  errors: {
+    notFoundTitle: 'Página no encontrada',
+    notFoundHint: 'Esta dirección no existe en GymLog. Tus datos siguen a salvo.',
+    unexpectedTitle: 'Algo ha ido mal',
+    unexpectedHint:
+      'La app ha tenido un error inesperado. Tus datos están guardados en el dispositivo.',
+    goHome: 'Ir al inicio',
+    reload: 'Recargar',
   },
   pwa: {
     offlineReady: 'Lista para usar sin conexión',

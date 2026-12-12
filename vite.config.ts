@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -7,7 +8,26 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const THEME_COLOR = '#020617';
 
+/** Reads a field of the built commit from git; '' when git is unavailable (e.g. a source tarball). */
+function gitInfo(format: string): string {
+  try {
+    return execSync(`git log -1 --format=${format}`, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return '';
+  }
+}
+
 export default defineConfig({
+  // Shown in Ajustes so it is obvious which build a device (or its service worker) is running.
+  define: {
+    __APP_COMMIT__: JSON.stringify(
+      gitInfo('%h') || process.env.AWS_COMMIT_ID?.slice(0, 7) || 'dev',
+    ),
+    __APP_COMMIT_DATE__: JSON.stringify(gitInfo('%cI')),
+  },
   plugins: [
     react(),
     tailwindcss(),

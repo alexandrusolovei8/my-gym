@@ -119,4 +119,9 @@ describe('progress and settings flow', () => {
     expect(alert).toHaveTextContent('Este archivo no es una copia de seguridad de GymLog.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('shows the running build (commit and date) in Ajustes', async () => {
+    renderApp('/settings');
+    expect(await screen.findByText(/^Versión [0-9a-f]{7}|^Versión dev/)).toBeInTheDocument();
+  });
 });
