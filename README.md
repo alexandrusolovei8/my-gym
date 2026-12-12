@@ -13,7 +13,7 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Pruébala en 10 segundos
 
-1. Abre **[alexandrusolovei8.github.io/my-gym](https://alexandrusolovei8.github.io/my-gym/)** en el
+1. Abre **[my-gym.amplify.app](https://my-gym.amplify.app/)** en el
    móvil o el ordenador (o ejecútala en local, ver abajo).
 2. En Inicio pulsa **Probar con datos de ejemplo**: carga 16 semanas de entrenamientos realistas.
 3. Mira la pestaña **Progreso**, entra en un ejercicio y empieza la rutina _Torso_.
@@ -106,7 +106,7 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Instalar y usar sin conexión
 
-1. Abre [la app](https://alexandrusolovei8.github.io/my-gym/) en el móvil (Chrome en Android o
+1. Abre [la app](https://my-gym.amplify.app/) en el móvil (Chrome en Android o
    Safari en iOS).
 2. Android: menú ⋮ → **Instalar aplicación**. iOS: botón Compartir → **Añadir a pantalla de
    inicio**.
@@ -121,8 +121,7 @@ pnpm build && pnpm preview   # http://localhost:4173
 
 En Chrome DevTools → **Application** puedes ver el manifest y el service worker, y marcar
 **Offline** en _Service workers_ para probar sin red. Desde el móvil hace falta HTTPS, por eso se
-usa el despliegue con HTTPS (GitHub Pages; AWS Amplify en cuanto esté conectado) en lugar de
-`pnpm dev --host`.
+usa el despliegue con HTTPS en AWS Amplify en lugar de `pnpm dev --host`.
 
 ## Cómo ejecutarlo
 
@@ -164,7 +163,7 @@ Conexión inicial (una sola vez, desde la consola de AWS):
 2. **Create app** → **Git** → **GitHub**, autoriza a Amplify en tu cuenta de GitHub y da acceso al
    repositorio `my-gym`.
 3. Rama de producción: `main`. Amplify lee `amplify.jsonc` y no hay que tocar los ajustes de build.
-4. **Create and deploy**. La URL de producción tiene la forma `https://<app>.amplify.app`.
+4. **Create and deploy**. La URL de producción es <https://my-gym.amplify.app/>.
 
 Con la CLI de AWS (v2 reciente), desde la raíz del repo, el equivalente es:
 
@@ -220,7 +219,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 4: PWA y offline
 - [x] Fase 5: progreso (PRs, 1RM, gráficas) y exportar/importar
 - [x] Fase 6: pulido (kg/lb, demo, accesibilidad, rendimiento, E2E)
-- [ ] Publicar en AWS Amplify
+- [x] Publicar en AWS Amplify
 
 ### Después del MVP
 

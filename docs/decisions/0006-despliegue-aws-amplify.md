@@ -33,8 +33,9 @@ Desplegar en el **nuevo AWS Amplify**, conectado al repositorio de GitHub:
 - Cada push a `main` despliega en el entorno `production`; cada pull request despliega en `preview`
   con su propia URL y un comentario en la PR.
 - La app se sirve en `/`, así que no hace falta `BASE_PATH`.
-- Se elimina `vercel.json`, que nunca llegó a usarse. El flujo de GitHub Pages se mantiene hasta
-  que la URL de Amplify esté publicada en el README.
+- Se elimina `vercel.json`, que nunca llegó a usarse, y después el flujo de GitHub Pages junto con
+  `BASE_PATH`, una vez pasados los datos al nuevo dominio (exportar e importar el JSON, porque cada
+  dominio tiene su propio IndexedDB).
 
 ## Consecuencias
 
