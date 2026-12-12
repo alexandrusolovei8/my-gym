@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
@@ -29,11 +29,15 @@ export function ExercisePicker({
   const [query, setQuery] = useState('');
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
-  // Creating asks for the category (prefilled from the active filter) and
-  // whether it is logged in reps or seconds, so it shows up under that filter.
-  const [draft, setDraft] = useState<{ muscleGroup: MuscleGroup; measure: SetMeasure } | null>(
-    null,
-  );
+  const nameId = useId();
+  // Creating asks for the name (prefilled from the search), the category
+  // (prefilled from the active filter) and whether it is logged in reps or
+  // seconds, so it shows up under that filter.
+  const [draft, setDraft] = useState<{
+    name: string;
+    muscleGroup: MuscleGroup;
+    measure: SetMeasure;
+  } | null>(null);
   const closeDraft = useCallback(() => {
     setDraft(null);
   }, []);
@@ -53,12 +57,25 @@ export function ExercisePicker({
     results !== undefined &&
     !results.some((exercise) => normalizeText(exercise.name) === normalizeText(trimmed));
 
+  // Look the draft's name up across the whole catalogue (not just the active
+  // filter) so the same exercise isn't created twice.
+  const draftName = draft?.name.trim() ?? '';
+  const sameName = useExerciseSearch({ query: draftName });
+  const duplicate =
+    draftName === ''
+      ? undefined
+      : sameName?.find((exercise) => normalizeText(exercise.name) === normalizeText(draftName));
+
   const pick = onPick;
 
+  const openDraft = (name: string) => {
+    setDraft({ name, muscleGroup: muscleGroup ?? 'other', measure: 'reps' });
+  };
+
   const createAndPick = async () => {
-    if (!draft) return;
+    if (!draft || draftName === '' || duplicate) return;
     const exercise = await workoutActions.createCustomExercise(
-      trimmed,
+      draftName,
       draft.muscleGroup,
       draft.measure,
     );
@@ -125,6 +142,15 @@ export function ExercisePicker({
       </header>
 
       <main className="flex-1 p-3">
+        <button
+          type="button"
+          className="mb-3 flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 font-semibold text-emerald-400 focus-visible:outline-2 focus-visible:outline-emerald-400"
+          onClick={() => {
+            openDraft(canCreate ? trimmed : '');
+          }}
+        >
+          + {strings.exercisePicker.createNew}
+        </button>
         {results === undefined ? (
           <p className="text-slate-400">{strings.common.loading}</p>
         ) : (
@@ -159,7 +185,7 @@ export function ExercisePicker({
                 type="button"
                 className="mt-3 flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 font-semibold text-emerald-400 focus-visible:outline-2 focus-visible:outline-emerald-400"
                 onClick={() => {
-                  setDraft({ muscleGroup: muscleGroup ?? 'other', measure: 'reps' });
+                  openDraft(trimmed);
                 }}
               >
                 + {strings.exercisePicker.create(trimmed)}
@@ -171,7 +197,7 @@ export function ExercisePicker({
 
       <BottomSheet
         open={draft !== null}
-        title={strings.exercisePicker.newExerciseTitle(trimmed)}
+        title={strings.exercisePicker.newExerciseTitle}
         onClose={closeDraft}
       >
         {draft && (
@@ -182,6 +208,31 @@ export function ExercisePicker({
               void createAndPick();
             }}
           >
+            <div className="flex flex-col gap-1">
+              <label htmlFor={nameId} className="text-sm font-medium text-slate-300">
+                {strings.exercisePicker.nameLabel}
+              </label>
+              <input
+                id={nameId}
+                type="text"
+                required
+                autoComplete="off"
+                autoCapitalize="sentences"
+                aria-invalid={duplicate !== undefined}
+                aria-describedby={duplicate ? `${nameId}-error` : undefined}
+                placeholder={strings.exercisePicker.namePlaceholder}
+                className="min-h-11 rounded-xl bg-slate-800 px-3 text-base text-slate-100 placeholder:text-slate-400 focus:outline-2 focus:outline-emerald-400"
+                value={draft.name}
+                onChange={(event) => {
+                  setDraft({ ...draft, name: event.target.value });
+                }}
+              />
+              {duplicate && (
+                <p id={`${nameId}-error`} role="alert" className="text-sm text-amber-300">
+                  {strings.exercisePicker.alreadyExists(duplicate.name)}
+                </p>
+              )}
+            </div>
             <MuscleGroupSelect
               value={draft.muscleGroup}
               onChange={(group) => {
@@ -211,7 +262,7 @@ export function ExercisePicker({
               </div>
             </fieldset>
             <p className="text-sm text-slate-400">{strings.exercisePicker.categoryHint}</p>
-            <Button type="submit" block>
+            <Button type="submit" block disabled={draftName === '' || duplicate !== undefined}>
               {strings.exercisePicker.createAndAdd}
             </Button>
             <Button type="button" variant="secondary" block onClick={closeDraft}>
