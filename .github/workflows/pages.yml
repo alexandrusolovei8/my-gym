@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
 # Free HTTPS hosting at https://alexandrusolovei8.github.io/my-gym/ (needed to
-# install the PWA and use it offline on a phone) until AWS Amplify is connected.
+# install the PWA and use it offline on a phone). Superseded by AWS Amplify
+# (https://my-gym.amplify.app/); kept while data is moved from the old origin.
 on:
   push:
     branches: [main]
