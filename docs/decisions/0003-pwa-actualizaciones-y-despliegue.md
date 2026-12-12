@@ -41,6 +41,8 @@ de espacio. Sigue siendo imprescindible poder exportar los datos (Fase 5).
 
 ### Despliegue en Vercel
 
+> **Sustituido** por [ADR 0006](0006-despliegue-aws-amplify.md): el despliegue pasa a AWS Amplify.
+
 Los service workers exigen HTTPS, así que probar la instalación en el móvil requiere publicarla.
 Se adelanta el despliegue: Vercel publica cada push a `main` y crea una URL de previsualización por
 PR. `vercel.json` añade los _rewrites_ de SPA y evita que `sw.js` y el manifest se cacheen en el CDN

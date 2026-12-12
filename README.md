@@ -91,18 +91,18 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Stack
 
-| Área         | Tecnología                                                                           |
-| ------------ | ------------------------------------------------------------------------------------ |
-| UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                        |
-| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                               |
-| Build        | Vite                                                                                 |
-| Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                         |
-| Validación   | Zod (`zod/mini`) para validar las copias de seguridad importadas                     |
-| Gráficas     | Recharts, cargado de forma diferida solo en el detalle de un ejercicio               |
-| Offline      | `vite-plugin-pwa` (Workbox): precache completo y aviso de actualización              |
-| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright + axe-core (E2E en CI)         |
-| Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                              |
-| CI/CD        | GitHub Actions (lint, formato, typecheck, tests, build y E2E) y despliegue en Vercel |
+| Área         | Tecnología                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                             |
+| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                                    |
+| Build        | Vite                                                                                      |
+| Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                              |
+| Validación   | Zod (`zod/mini`) para validar las copias de seguridad importadas                          |
+| Gráficas     | Recharts, cargado de forma diferida solo en el detalle de un ejercicio                    |
+| Offline      | `vite-plugin-pwa` (Workbox): precache completo y aviso de actualización                   |
+| Tests        | Vitest + Testing Library + fake-indexeddb; Playwright + axe-core (E2E en CI)              |
+| Calidad      | ESLint (typescript-eslint estricto, jsx-a11y), Prettier                                   |
+| CI/CD        | GitHub Actions (lint, formato, typecheck, tests, build y E2E) y despliegue en AWS Amplify |
 
 ## Instalar y usar sin conexión
 
@@ -121,7 +121,8 @@ pnpm build && pnpm preview   # http://localhost:4173
 
 En Chrome DevTools → **Application** puedes ver el manifest y el service worker, y marcar
 **Offline** en _Service workers_ para probar sin red. Desde el móvil hace falta HTTPS, por eso se
-usa el despliegue con HTTPS (GitHub Pages; Vercel más adelante) en lugar de `pnpm dev --host`.
+usa el despliegue con HTTPS (GitHub Pages; AWS Amplify en cuanto esté conectado) en lugar de
+`pnpm dev --host`.
 
 ## Cómo ejecutarlo
 
@@ -146,6 +147,34 @@ pnpm dev --host   # para abrirlo desde el móvil en la misma red
 | `pnpm lint`       | ESLint                                |
 | `pnpm typecheck`  | `tsc` sin emitir                      |
 | `pnpm format`     | Formatea con Prettier                 |
+
+## Despliegue
+
+La app se publica en **AWS Amplify** ([ADR 0006](docs/decisions/0006-despliegue-aws-amplify.md)). Toda
+la configuración está en [`amplify.jsonc`](amplify.jsonc): instala con pnpm, ejecuta `pnpm build`,
+publica `dist/` y sirve `index.html` en las rutas del cliente (`spa_fallback`). No hay variables de
+entorno.
+
+- Push a `main` → entorno `production`.
+- Pull request → entorno `preview`, con URL propia y un comentario de Amplify en la PR.
+
+Conexión inicial (una sola vez, desde la consola de AWS):
+
+1. Abre la consola de **AWS Amplify** y elige la región.
+2. **Create app** → **Git** → **GitHub**, autoriza a Amplify en tu cuenta de GitHub y da acceso al
+   repositorio `my-gym`.
+3. Rama de producción: `main`. Amplify lee `amplify.jsonc` y no hay que tocar los ajustes de build.
+4. **Create and deploy**. La URL de producción tiene la forma `https://<app>.amplify.app`.
+
+Con la CLI de AWS (v2 reciente), desde la raíz del repo, el equivalente es:
+
+```bash
+aws amplifygen3 create --git https://github.com/alexandrusolovei8/my-gym
+# Si la app ya existe sin repositorio conectado:
+aws amplifygen3 app edit --git . --git-branch main
+```
+
+Un commit con `[skip amplify]` en el mensaje no despliega.
 
 ## Estructura
 
@@ -191,7 +220,7 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [x] Fase 4: PWA y offline
 - [x] Fase 5: progreso (PRs, 1RM, gráficas) y exportar/importar
 - [x] Fase 6: pulido (kg/lb, demo, accesibilidad, rendimiento, E2E)
-- [ ] Publicar en Vercel
+- [ ] Publicar en AWS Amplify
 
 ### Después del MVP
 
