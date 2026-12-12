@@ -114,7 +114,8 @@ describe('active workout flow', () => {
     // Filtering by a group first pre-selects it as the new exercise's category.
     await user.click(screen.getByRole('button', { name: 'Hombros' }));
     await user.click(await screen.findByRole('button', { name: /Crear «Press Landmine»/ }));
-    const sheet = await screen.findByRole('dialog', { name: 'Nuevo ejercicio: Press Landmine' });
+    const sheet = await screen.findByRole('dialog', { name: 'Nuevo ejercicio' });
+    expect(within(sheet).getByRole('textbox', { name: 'Nombre' })).toHaveValue('Press Landmine');
     const category = within(sheet).getByRole('combobox', { name: 'Categoría' });
     expect(category).toHaveValue('shoulders');
     await user.selectOptions(category, 'Pecho');
@@ -125,6 +126,33 @@ describe('active workout flow', () => {
     expect(within(card).getByText('seg')).toBeInTheDocument();
     const created = await db.exercises.where('name').equals('Press Landmine').first();
     expect(created).toMatchObject({ muscleGroup: 'chest', measure: 'time', isCustom: true });
+  });
+
+  it('creates a new exercise from the picker without searching first', async () => {
+    const workout = await workoutActions.startWorkout();
+    const { user } = renderApp('/workout/add');
+
+    await user.click(await screen.findByRole('button', { name: /Crear ejercicio nuevo/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Nuevo ejercicio' });
+    const name = within(sheet).getByRole('textbox', { name: 'Nombre' });
+    const submit = within(sheet).getByRole('button', { name: 'Crear y añadir' });
+    expect(name).toHaveValue('');
+    expect(submit).toBeDisabled();
+
+    // An existing name (any case/accents) is flagged instead of duplicated.
+    await user.type(name, 'press de banca');
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent('Press de banca');
+    expect(submit).toBeDisabled();
+
+    await user.clear(name);
+    await user.type(name, 'Remo Meadows');
+    await user.click(submit);
+
+    expect(await screen.findByRole('region', { name: 'Remo Meadows' })).toBeInTheDocument();
+    const sets = await db.sets.where('workoutId').equals(workout.id).toArray();
+    const created = await db.exercises.where('name').equals('Remo Meadows').first();
+    expect(created).toMatchObject({ isCustom: true });
+    expect(sets.some((set) => set.exerciseId === created?.id)).toBe(true);
   });
 
   it('changes an exercise category from its options menu', async () => {
