@@ -175,10 +175,6 @@ aws amplifygen3 app edit --git . --git-branch main
 
 Un commit con `[skip amplify]` en el mensaje no despliega.
 
-> **Si usabas la versión de GitHub Pages:** cada dominio tiene su propio IndexedDB, así que los
-> datos no pasan solos a `my-gym.amplify.app`. Exporta la copia JSON en **Ajustes** desde la versión
-> antigua e impórtala en la nueva. GitHub Pages sigue publicándose mientras tanto.
-
 ## Estructura
 
 ```

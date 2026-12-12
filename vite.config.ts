@@ -7,14 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const THEME_COLOR = '#020617';
 
-/**
- * Public path of the app. '/' on AWS Amplify or locally; '/my-gym/' on GitHub Pages
- * (set by the Pages workflow). Manifest URLs are relative so both work.
- */
-const BASE_PATH = process.env.BASE_PATH ?? '/';
-
 export default defineConfig({
-  base: BASE_PATH,
   plugins: [
     react(),
     tailwindcss(),
