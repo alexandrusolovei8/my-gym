@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { strings } from './lib/strings';
 import { AddExercisePage } from './pages/AddExercisePage';
+import { ErrorPage } from './pages/ErrorPage';
 import { HistoryAddExercisePage } from './pages/HistoryAddExercisePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
@@ -23,6 +24,7 @@ const withTabs: RouteHandle = { tabs: true };
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
+    errorElement: <ErrorPage />,
     // Shown for an instant when the app opens straight on a lazy screen.
     hydrateFallbackElement: (
       <p className="p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] text-slate-400">
