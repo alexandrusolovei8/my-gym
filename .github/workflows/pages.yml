@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Free HTTPS hosting at https://alexandrusolovei8.github.io/my-gym/ (needed to
-# install the PWA and use it offline on a phone) until Vercel is connected.
+# install the PWA and use it offline on a phone) until AWS Amplify is connected.
 on:
   push:
     branches: [main]
