@@ -22,7 +22,7 @@ App personal para registrar entrenamientos de gimnasio (ejercicios, series, repe
 - `vite-plugin-pwa` para PWA/offline
 - Vitest + Testing Library; Playwright para 1–2 flujos E2E
 - ESLint + Prettier; GitHub Actions (lint, typecheck, test, build)
-- Despliegue: Vercel/Netlify/Cloudflare Pages
+- Despliegue: AWS Amplify (`amplify.jsonc`, ver `docs/decisions/0006`)
 - Gestor de paquetes: pnpm (o npm si pnpm no está disponible)
 
 > Backend/nube (Supabase) queda **fuera del MVP**. Diseñar los datos para poder sincronizar después (UUIDs, `updatedAt`, borrado lógico).

@@ -1,0 +1,18 @@
+// AWS Amplify configuration, see docs/decisions/0006-despliegue-aws-amplify.md.
+// Static Vite PWA: no backend, no SSR, no environment variables.
+{
+  "name": "gymlog",
+  "deploy": {
+    // pnpm switches to the version pinned in package.json#packageManager.
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm build",
+    "output_directory": "dist"
+  },
+  // Client-side routes (/history/:id, /routines/...) serve the app shell on a direct visit or
+  // reload. Missing files with an extension (e.g. an old /assets/*.js) still return 404.
+  "spa_fallback": "/index.html",
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
