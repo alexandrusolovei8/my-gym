@@ -18,6 +18,7 @@ import { datedFilename, downloadText } from '@/features/settings/download';
 import { usePreferencesStore } from '@/features/settings/preferencesStore';
 import { useDemoData } from '@/features/settings/useDemoData';
 import { useStorageStatus } from '@/features/settings/useStorageStatus';
+import { buildInfo } from '@/lib/buildInfo';
 import { formatBytes } from '@/lib/bytes';
 import { strings } from '@/lib/strings';
 import { WEIGHT_UNITS } from '@/lib/units';
@@ -222,6 +223,9 @@ export function SettingsPage() {
           >
             {strings.settings.sourceCode}
           </a>
+          <p className="text-sm text-slate-400 tabular-nums">
+            {strings.settings.version(buildInfo)}
+          </p>
         </section>
       </main>
 
