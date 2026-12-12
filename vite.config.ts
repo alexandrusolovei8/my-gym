@@ -24,7 +24,7 @@ export default defineConfig({
   // Shown in Ajustes so it is obvious which build a device (or its service worker) is running.
   define: {
     __APP_COMMIT__: JSON.stringify(
-      gitInfo('%h') || process.env.AWS_COMMIT_ID?.slice(0, 7) || 'dev',
+      gitInfo('%h') || (process.env.AWS_COMMIT_ID ?? 'dev').slice(0, 7),
     ),
     __APP_COMMIT_DATE__: JSON.stringify(gitInfo('%cI')),
   },
