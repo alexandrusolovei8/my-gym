@@ -58,6 +58,23 @@ describe('routineActions', () => {
     await expect(ctx.repos.routines.getById(routine.id)).resolves.toBeDefined();
   });
 
+  it('keeps the workouts logged with a routine after deleting it', async () => {
+    const workouts = createWorkoutActions(ctx.repos);
+    const routine = await routines.createRoutine('Pierna');
+    await routines.addExercise(routine.id, 'squat');
+    const workout = await workouts.startFromRoutine(routine.id);
+    await workouts.finishWorkout(workout.id, { discardIncomplete: false });
+    const setsBefore = await ctx.repos.sets.listByWorkout(workout.id);
+    expect(setsBefore.length).toBeGreaterThan(0);
+
+    await routines.deleteRoutine(routine.id);
+
+    await expect(ctx.repos.workouts.getById(workout.id)).resolves.toMatchObject({
+      routineId: routine.id,
+    });
+    await expect(ctx.repos.sets.listByWorkout(workout.id)).resolves.toEqual(setsBefore);
+  });
+
   it('creates a routine from a workout', async () => {
     const workouts = createWorkoutActions(ctx.repos);
     const workout = await workouts.startWorkout();

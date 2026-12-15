@@ -165,8 +165,11 @@ export const strings = {
     targetRepsPlaceholder: '8-12',
     startWorkout: 'Empezar entrenamiento',
     delete: 'Borrar rutina',
-    deleteConfirm: '¿Borrar esta rutina?',
-    deleted: 'Rutina borrada',
+    deleteLabel: (name: string): string => `Borrar la rutina ${name}`,
+    deleteConfirm: (name: string): string => `¿Borrar «${name}»?`,
+    deleteKeepsHistory:
+      'Los entrenamientos que ya hiciste con esta rutina se conservan en tu historial.',
+    deleted: (name: string): string => `«${name}» borrada`,
   },
   progress: {
     title: 'Progreso',

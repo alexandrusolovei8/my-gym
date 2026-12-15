@@ -1,8 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { TrashIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
+import { DeleteRoutineSheet } from '@/features/routines/DeleteRoutineSheet';
 import { useRoutines } from '@/features/routines/hooks';
 import { routineActions } from '@/features/routines/routineActions';
+import { useDeleteRoutine } from '@/features/routines/useDeleteRoutine';
 import { useStartRoutine } from '@/features/routines/useStartRoutine';
 import { strings } from '@/lib/strings';
 
@@ -10,6 +13,7 @@ export function RoutinesPage() {
   const navigate = useNavigate();
   const routines = useRoutines();
   const startRoutine = useStartRoutine();
+  const deletion = useDeleteRoutine();
 
   const create = async () => {
     const routine = await routineActions.createRoutine(strings.routines.defaultName);
@@ -43,6 +47,16 @@ export function RoutinesPage() {
               >
                 ▶ {strings.routines.start}
               </Button>
+              <button
+                type="button"
+                aria-label={strings.routines.deleteLabel(routine.name)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-rose-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
+                onClick={() => {
+                  deletion.request(routine);
+                }}
+              >
+                <TrashIcon />
+              </button>
             </li>
           ))}
         </ul>
@@ -50,6 +64,12 @@ export function RoutinesPage() {
           + {strings.routines.create}
         </Button>
       </main>
+
+      <DeleteRoutineSheet
+        routine={deletion.pending}
+        onConfirm={() => void deletion.confirm()}
+        onClose={deletion.cancel}
+      />
     </div>
   );
 }
