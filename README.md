@@ -52,7 +52,8 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
   detalle se puede editar (series, ejercicios y notas) y borrar con opción de **deshacer**.
 - **Rutinas** con series y repeticiones objetivo, ordenables con ↑/↓. Al empezar desde una rutina
   se crean las series objetivo precargadas con la última vez (o con las reps objetivo si es la
-  primera) y se muestra el objetivo en cada ejercicio.
+  primera) y se muestra el objetivo en cada ejercicio. Se pueden borrar desde la lista o el editor
+  (con confirmación y «Deshacer»); los entrenamientos ya hechos con ellas se conservan.
 - **Guardar como rutina** cualquier entrenamiento del historial.
 - **Progreso:** racha de semanas seguidas, calendario mensual, últimos récords personales y, por
   ejercicio, peso máximo, **1RM estimado** (Epley) y mejor serie, con gráficas por periodo

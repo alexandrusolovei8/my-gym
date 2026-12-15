@@ -1,13 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { TrashIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
-import { useToastStore } from '@/components/toastStore';
+import { DeleteRoutineSheet } from '@/features/routines/DeleteRoutineSheet';
 import { useRoutine } from '@/features/routines/hooks';
 import { routineActions } from '@/features/routines/routineActions';
 import { RoutineItemRow } from '@/features/routines/RoutineItemRow';
+import { useDeleteRoutine } from '@/features/routines/useDeleteRoutine';
 import { useStartRoutine } from '@/features/routines/useStartRoutine';
 import { normalizeOrder } from '@/lib/routineItems';
 import { strings } from '@/lib/strings';
@@ -17,27 +17,13 @@ export function RoutineEditorPage() {
   const navigate = useNavigate();
   const routine = useRoutine(routineId);
   const startRoutine = useStartRoutine();
-  const showToast = useToastStore((state) => state.show);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const closeConfirm = useCallback(() => {
-    setConfirmingDelete(false);
-  }, []);
+  const backToList = useCallback(() => navigate('/routines', { replace: true }), [navigate]);
+  const deletion = useDeleteRoutine(backToList);
 
   if (routine === null) return <Navigate to="/routines" replace />;
   if (routine === undefined) return <p className="p-6 text-slate-400">{strings.common.loading}</p>;
 
   const items = normalizeOrder(routine.items);
-
-  const deleteRoutine = async () => {
-    setConfirmingDelete(false);
-    await routineActions.deleteRoutine(routine.id);
-    await navigate('/routines', { replace: true });
-    showToast({
-      message: strings.routines.deleted,
-      actionLabel: strings.toast.undo,
-      onAction: () => void routineActions.restoreRoutine(routine.id),
-    });
-  };
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
@@ -50,7 +36,7 @@ export function RoutineEditorPage() {
             aria-label={strings.routines.delete}
             className="flex size-11 items-center justify-center rounded-lg text-rose-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
             onClick={() => {
-              setConfirmingDelete(true);
+              deletion.request(routine);
             }}
           >
             <TrashIcon />
@@ -102,20 +88,11 @@ export function RoutineEditorPage() {
         </Button>
       </main>
 
-      <BottomSheet
-        open={confirmingDelete}
-        title={strings.routines.deleteConfirm}
-        onClose={closeConfirm}
-      >
-        <div className="flex flex-col gap-2">
-          <Button variant="danger" block onClick={() => void deleteRoutine()}>
-            {strings.routines.delete}
-          </Button>
-          <Button variant="ghost" block onClick={closeConfirm}>
-            {strings.common.cancel}
-          </Button>
-        </div>
-      </BottomSheet>
+      <DeleteRoutineSheet
+        routine={deletion.pending}
+        onConfirm={() => void deletion.confirm()}
+        onClose={deletion.cancel}
+      />
     </div>
   );
 }
