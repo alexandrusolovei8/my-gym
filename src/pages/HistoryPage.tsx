@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
+import { EmptyState } from '@/components/EmptyState';
+import { HistoryIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
+import { StartActions } from '@/features/settings/StartActions';
 import { useWorkoutHistory } from '@/features/history/hooks';
 import { formatWorkoutDate, groupByMonth } from '@/lib/dates';
 import { useWeightFormat } from '@/features/settings/useWeightFormat';
@@ -17,7 +20,9 @@ export function HistoryPage() {
       <main className="flex flex-col gap-5 p-3">
         {entries === undefined && <p className="text-slate-400">{strings.common.loading}</p>}
         {entries?.length === 0 && (
-          <p className="py-8 text-center text-slate-400">{strings.history.empty}</p>
+          <EmptyState icon={<HistoryIcon />} text={strings.history.empty}>
+            <StartActions />
+          </EmptyState>
         )}
         {entries &&
           groupByMonth(entries, (entry) => entry.workout.startedAt).map((month) => (

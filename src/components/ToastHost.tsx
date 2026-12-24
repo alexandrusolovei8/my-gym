@@ -20,14 +20,14 @@ export function ToastHost() {
       {toast && (
         <div
           key={toast.id}
-          role="status"
-          className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-slate-100 px-4 py-2 text-slate-900 shadow-lg"
+          role={toast.tone === 'error' ? 'alert' : 'status'}
+          className={`toast-in mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl px-4 py-2 shadow-lg ${toast.tone === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-900'}`}
         >
           <span>{toast.message}</span>
           {toast.actionLabel && toast.onAction && (
             <button
               type="button"
-              className="min-h-11 rounded-lg px-3 font-semibold text-emerald-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-emerald-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-600"
               onClick={() => {
                 toast.onAction?.();
                 dismiss();

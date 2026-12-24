@@ -28,3 +28,17 @@ describe('suggestNextSet', () => {
     expect(next).not.toBe(last[0]);
   });
 });
+
+describe('planned set types', () => {
+  const warmup = { weightKg: 30, reps: 10, type: 'warmup' as const };
+  const lastSession = [warmup, { weightKg: 60, reps: 8, type: 'failure' as const }];
+
+  it('repeats a warm-up in the same position', () => {
+    expect(suggestNextSet(lastSession, [])).toEqual({ weightKg: 30, reps: 10, type: 'warmup' });
+  });
+
+  it('does not copy an effort type, nor a type from beyond the last session', () => {
+    expect(suggestNextSet(lastSession, [warmup])).toEqual({ weightKg: 60, reps: 8 });
+    expect(suggestNextSet([], [warmup])).toEqual({ weightKg: 30, reps: 10 });
+  });
+});

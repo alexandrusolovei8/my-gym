@@ -6,7 +6,10 @@ import { hasDemoData, removeDemoData } from '@/db/demo/demoIds';
 export interface DemoData {
   /** `undefined` while loading. */
   loaded: boolean | undefined;
-  /** No workout at all yet (real or demo): a good moment to offer the demo. */
+  /**
+   * No workout to show (real or demo): a good moment to offer the demo.
+   * Discarded and deleted workouts do not count.
+   */
   empty: boolean | undefined;
   load: () => Promise<void>;
   remove: () => Promise<void>;
@@ -15,7 +18,10 @@ export interface DemoData {
 /** Sample data to try the app (and show it in a portfolio) without training first. */
 export function useDemoData(): DemoData {
   const loaded = useLiveQuery(() => hasDemoData(db), []);
-  const empty = useLiveQuery(async () => (await db.workouts.count()) === 0, []);
+  const empty = useLiveQuery(
+    async () => (await db.workouts.filter((w) => w.deletedAt === undefined).count()) === 0,
+    [],
+  );
   const load = useCallback(async () => {
     // Loaded on demand: the generator and the import code are only needed here.
     const { loadDemoData } = await import('@/db/demo/demo');

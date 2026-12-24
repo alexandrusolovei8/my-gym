@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { guard } from '@/components/guard';
+import { ArrowLeftIcon, CheckIcon } from '@/components/icons';
 import { MUSCLE_GROUPS, type MuscleGroup, type SetMeasure, type UUID } from '@/db/types';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { normalizeText } from '@/lib/text';
@@ -96,7 +98,7 @@ export function ExercisePicker({
             aria-label={strings.common.back}
             className="flex size-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
           >
-            ←
+            <ArrowLeftIcon />
           </Link>
           <input
             ref={searchRef}
@@ -167,13 +169,18 @@ export function ExercisePicker({
                       type="button"
                       disabled={isAdded}
                       className="flex min-h-14 w-full items-center justify-between gap-3 px-1 text-left hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-60"
-                      onClick={() => void pick(exercise.id)}
+                      onClick={() => void guard(pick(exercise.id))}
                     >
                       <span className="text-slate-100">{exercise.name}</span>
-                      <span className="shrink-0 text-right text-sm text-slate-400">
-                        {isAdded
-                          ? `✓ ${strings.exercisePicker.alreadyAdded}`
-                          : `${strings.muscleGroups[exercise.muscleGroup]} · ${strings.equipment[exercise.equipment]}`}
+                      <span className="flex shrink-0 items-center gap-1 text-right text-sm text-slate-400">
+                        {isAdded ? (
+                          <>
+                            <CheckIcon width={16} height={16} />
+                            {strings.exercisePicker.alreadyAdded}
+                          </>
+                        ) : (
+                          `${strings.muscleGroups[exercise.muscleGroup]} · ${strings.equipment[exercise.equipment]}`
+                        )}
                       </span>
                     </button>
                   </li>
@@ -205,7 +212,7 @@ export function ExercisePicker({
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void createAndPick();
+              void guard(createAndPick());
             }}
           >
             <div className="flex flex-col gap-1">

@@ -9,7 +9,10 @@ export const DEMO_ID_PREFIX = 'demo-';
 
 /** Whether any demo row is present. */
 export async function hasDemoData(db: GymLogDB): Promise<boolean> {
-  return (await db.workouts.where('id').startsWith(DEMO_ID_PREFIX).count()) > 0;
+  const counts = await Promise.all(
+    [db.workouts, db.routines].map((table) => table.where('id').startsWith(DEMO_ID_PREFIX).count()),
+  );
+  return counts.some((count) => count > 0);
 }
 
 /**

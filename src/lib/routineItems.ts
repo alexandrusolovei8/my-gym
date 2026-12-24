@@ -1,4 +1,4 @@
-import type { RoutineItem } from '@/db/types';
+import type { RoutineItem, SetType } from '@/db/types';
 
 export const DEFAULT_TARGET_SETS = 3;
 
@@ -20,6 +20,14 @@ export function appendItem(
 
 export function removeItem(items: readonly RoutineItem[], exerciseId: string): RoutineItem[] {
   return normalizeOrder(items.filter((item) => item.exerciseId !== exerciseId));
+}
+
+/** Puts a removed item back at its old position (no-op if the exercise is there). */
+export function insertItem(items: readonly RoutineItem[], item: RoutineItem): RoutineItem[] {
+  const sorted = normalizeOrder(items);
+  if (sorted.some((other) => other.exerciseId === item.exerciseId)) return sorted;
+  sorted.splice(Math.min(item.order, sorted.length), 0, item);
+  return sorted.map((other, order) => ({ ...other, order }));
 }
 
 /**
@@ -94,7 +102,10 @@ export function repRange(reps: readonly number[]): string | undefined {
  * with as many target sets as were done and the rep range of the completed ones.
  */
 export function itemsFromWorkout(
-  groups: readonly { exerciseId: string; sets: readonly { reps: number; completed: boolean }[] }[],
+  groups: readonly {
+    exerciseId: string;
+    sets: readonly { reps: number; completed: boolean; type?: SetType }[];
+  }[],
 ): RoutineItem[] {
   return groups.map((group, order) => {
     const item: RoutineItem = {
@@ -102,7 +113,10 @@ export function itemsFromWorkout(
       order,
       targetSets: Math.max(1, group.sets.length),
     };
-    const range = repRange(group.sets.filter((set) => set.completed).map((set) => set.reps));
+    // Warm-up reps say nothing about the target.
+    const range = repRange(
+      group.sets.filter((set) => set.completed && set.type !== 'warmup').map((set) => set.reps),
+    );
     if (range !== undefined) item.targetReps = range;
     return item;
   });

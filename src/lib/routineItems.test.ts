@@ -1,6 +1,7 @@
 import type { RoutineItem } from '@/db/types';
 import {
   appendItem,
+  insertItem,
   itemsFromWorkout,
   minRepsFromTarget,
   moveItem,
@@ -105,5 +106,26 @@ describe('replaceItem', () => {
 
   it('just removes the old one when the new one is already there', () => {
     expect(replaceItem(items, 'a', 'b')).toEqual([{ exerciseId: 'b', order: 0 }]);
+  });
+});
+
+describe('insertItem', () => {
+  const items = [
+    { exerciseId: 'a', order: 0, targetSets: 3 },
+    { exerciseId: 'c', order: 1, targetSets: 3 },
+  ];
+
+  it('puts a removed item back where it was', () => {
+    const restored = insertItem(items, { exerciseId: 'b', order: 1, targetSets: 4 });
+
+    expect(restored.map((item) => [item.exerciseId, item.order])).toEqual([
+      ['a', 0],
+      ['b', 1],
+      ['c', 2],
+    ]);
+  });
+
+  it('ignores an exercise that is already there', () => {
+    expect(insertItem(items, { exerciseId: 'a', order: 1 })).toEqual(items);
   });
 });

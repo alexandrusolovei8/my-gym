@@ -9,7 +9,7 @@ const CRLF = String.fromCharCode(13, 10);
 
 /** A finished bench workout (2 sets) plus a routine and a custom exercise. */
 async function seedData(ctx: Ctx) {
-  await seedExercises(ctx.db, ctx.clock);
+  await seedExercises(ctx.db);
   const actions = createWorkoutActions(ctx.repos);
   const workout = await actions.startWorkout();
   await actions.addExercise(workout.id, 'seed-press-de-banca');
@@ -111,9 +111,54 @@ describe('backup', () => {
     if (!parsed.ok) expect(parsed.error).toMatch(/data\.sets\[0\]\.reps/);
   });
 
+  it('keeps edits to built-in exercises when restoring on a fresh install', async () => {
+    await seedData(source);
+    await source.repos.exercises.update('seed-press-de-banca', {
+      muscleGroup: 'triceps',
+      restSeconds: 180,
+    });
+    await source.repos.exercises.update('seed-plancha', { measure: 'reps' });
+    await source.repos.exercises.softDelete('seed-flexiones');
+    const parsed = parseBackup(serializeBackup(await createBackup(source.db)));
+    if (!parsed.ok) throw new Error(parsed.error);
+
+    // The new phone seeds its catalogue long after those edits were made.
+    await seedExercises(target.db);
+    const result = await importBackup(target.db, parsed.backup);
+
+    expect(result.exercises).toMatchObject({ added: 1, updated: 3 });
+    expect(await target.repos.exercises.getById('seed-press-de-banca')).toMatchObject({
+      muscleGroup: 'triceps',
+      restSeconds: 180,
+    });
+    expect((await target.repos.exercises.getById('seed-plancha'))?.measure).toBe('reps');
+    expect(await target.repos.exercises.getById('seed-flexiones')).toBeUndefined();
+
+    // And the next app start does not undo any of it.
+    await seedExercises(target.db);
+    expect(await allRows(target)).toEqual(await allRows(source));
+  });
+
+  it('does not let untouched defaults from an old backup overwrite an edit', async () => {
+    await seedExercises(target.db);
+    await target.repos.exercises.update('seed-press-de-banca', { muscleGroup: 'triceps' });
+    const backup = await createBackup(target.db);
+    // Old versions stamped built-ins with their install time (here: after the edit).
+    backup.data.exercises = backup.data.exercises.map((e) => ({
+      ...e,
+      muscleGroup: e.id === 'seed-press-de-banca' ? ('chest' as const) : e.muscleGroup,
+      createdAt: 1_900_000_000_000,
+      updatedAt: 1_900_000_000_000,
+    }));
+
+    await importBackup(target.db, backup);
+
+    expect((await target.db.exercises.get('seed-press-de-banca'))?.muscleGroup).toBe('triceps');
+  });
+
   it('exports the sets of finished workouts as CSV', async () => {
     await seedData(source);
-    const csv = await exportSetsCsv(source.db);
+    const csv = await exportSetsCsv(source.db, 'kg', 'standard');
     expect(csv.charCodeAt(0)).toBe(0xfeff); // BOM for Excel
     const lines = csv.slice(1).trimEnd().split(CRLF);
 
@@ -126,9 +171,17 @@ describe('backup', () => {
     expect(lines[1]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2},/);
   });
 
+  it('exports for Spanish Excel by default: ";" and decimal comma', async () => {
+    await seedData(source);
+    const lines = (await exportSetsCsv(source.db)).slice(1).trimEnd().split(CRLF);
+    expect(lines[0]).toContain(';peso_kg;reps;');
+    expect(lines[2]).toMatch(/;Press de banca;chest;2;62,5;6;;;normal;false;75$/);
+  });
+
   it('exports the CSV in pounds when asked', async () => {
     await seedData(source);
-    const lines = (await exportSetsCsv(source.db, 'lb')).slice(1).trimEnd().split(CRLF);
+    const csv = await exportSetsCsv(source.db, 'lb', 'standard');
+    const lines = csv.slice(1).trimEnd().split(CRLF);
     expect(lines[0]).toContain(',peso_lb,');
     expect(lines[0]).toMatch(/,1rm_estimado_lb$/);
     expect(lines[1]).toMatch(/,Press de banca,chest,1,132.25,8,,,normal,true,167.5$/);

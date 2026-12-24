@@ -1,5 +1,10 @@
 import type { PerformedSet } from './personalRecords';
-import { exerciseProgress, filterByRange } from './progressSeries';
+import {
+  exerciseProgress,
+  filterByRange,
+  progressMetrics,
+  progressProfile,
+} from './progressSeries';
 
 const set = (
   workoutId: string,
@@ -37,6 +42,10 @@ describe('exerciseProgress', () => {
         maxWeightKg: 65,
         bestOneRepMaxKg: 82.33,
         volumeKg: 1120,
+        maxReps: 0,
+        totalReps: 18,
+        bestDurationSec: 0,
+        totalDurationSec: 0,
       },
       {
         workoutId: 'w2',
@@ -44,6 +53,10 @@ describe('exerciseProgress', () => {
         maxWeightKg: 70,
         bestOneRepMaxKg: 81.67,
         volumeKg: 350,
+        maxReps: 0,
+        totalReps: 5,
+        bestDurationSec: 0,
+        totalDurationSec: 0,
       },
     ]);
   });
@@ -68,5 +81,27 @@ describe('filterByRange', () => {
     expect(filterByRange(points, '3m', now)).toEqual([at(2026, 8, 8), at(2026, 11, 1)]);
     expect(filterByRange(points, '6m', now)).toHaveLength(4);
     expect(filterByRange(points, '1y', now)).toHaveLength(4);
+  });
+});
+
+describe('progressProfile', () => {
+  it('picks what is worth charting for each kind of exercise', () => {
+    const base = {
+      maxWeightKg: 0,
+      bestOneRepMaxKg: 0,
+      volumeKg: 0,
+      maxReps: 10,
+      totalReps: 24,
+      bestDurationSec: 0,
+      totalDurationSec: 0,
+      workoutId: 'w1',
+      performedAt: 1,
+    };
+
+    expect(progressProfile(false, [base])).toBe('bodyweight');
+    expect(progressProfile(false, [{ ...base, maxWeightKg: 20 }])).toBe('weighted');
+    expect(progressProfile(true, [base])).toBe('timed');
+    expect(progressMetrics('bodyweight', [base])).toEqual(['maxReps', 'totalReps']);
+    expect(progressMetrics('timed', [base])).toEqual(['bestDurationSec', 'totalDurationSec']);
   });
 });

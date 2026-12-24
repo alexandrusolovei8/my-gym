@@ -2,13 +2,16 @@ import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { guard } from '@/components/guard';
 import { TrashIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { useToastStore } from '@/components/toastStore';
 import { useWorkout } from '@/features/history/hooks';
+import { ScheduleEditor } from '@/features/history/ScheduleEditor';
 import { routineActions } from '@/features/routines/routineActions';
 import { ExerciseCard } from '@/features/workout/ExerciseCard';
 import { useTimedExerciseIds, useWorkoutSets } from '@/features/workout/hooks';
+import { SessionDetails } from '@/features/workout/SessionDetails';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { WorkoutStats } from '@/features/workout/WorkoutStats';
 import { formatShortDate, formatWorkoutDate } from '@/lib/dates';
@@ -50,7 +53,7 @@ export function WorkoutDetailPage() {
     showToast({
       message: strings.history.deleted,
       actionLabel: strings.toast.undo,
-      onAction: () => void workoutActions.restoreWorkout(deleted),
+      onAction: () => void guard(workoutActions.restoreWorkout(deleted)),
     });
   };
 
@@ -85,17 +88,11 @@ export function WorkoutDetailPage() {
       <main className="flex flex-col gap-3 p-2">
         <WorkoutStats summary={summary} />
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-slate-400">
-          {strings.history.notes}
-          <textarea
-            key={workout.id}
-            defaultValue={workout.notes ?? ''}
-            placeholder={strings.history.notesPlaceholder}
-            rows={2}
-            className="rounded-xl bg-slate-900 p-3 text-base text-slate-100 placeholder:text-slate-600 focus:outline-2 focus:outline-emerald-400"
-            onBlur={(event) => void workoutActions.updateNotes(workout.id, event.target.value)}
-          />
-        </label>
+        <ScheduleEditor
+          key={`${workout.id}-${String(workout.startedAt)}-${String(workout.endedAt)}`}
+          workout={workout}
+        />
+        <SessionDetails workout={workout} />
 
         {groups.map((group) => (
           <ExerciseCard
@@ -118,7 +115,7 @@ export function WorkoutDetailPage() {
         </Link>
 
         {groups.length > 0 && (
-          <Button variant="secondary" block onClick={() => void saveAsRoutine()}>
+          <Button variant="secondary" block onClick={() => void guard(saveAsRoutine())}>
             {strings.history.saveAsRoutine}
           </Button>
         )}
@@ -130,7 +127,7 @@ export function WorkoutDetailPage() {
         onClose={closeConfirm}
       >
         <div className="flex flex-col gap-2">
-          <Button variant="danger" block onClick={() => void deleteWorkout()}>
+          <Button variant="danger" block onClick={() => void guard(deleteWorkout())}>
             {strings.history.delete}
           </Button>
           <Button variant="ghost" block onClick={closeConfirm}>

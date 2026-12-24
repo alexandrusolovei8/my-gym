@@ -9,6 +9,12 @@ export interface ProgressPoint {
   bestOneRepMaxKg: number;
   /** Sum of weight × reps of the working sets of that session. */
   volumeKg: number;
+  /** Most reps in one set without added weight. */
+  maxReps: number;
+  totalReps: number;
+  /** Longest hold, for exercises logged in seconds. */
+  bestDurationSec: number;
+  totalDurationSec: number;
 }
 
 /** One point per workout (oldest first) for a single exercise's sets. */
@@ -22,16 +28,74 @@ export function exerciseProgress(sets: readonly PerformedSet[]): ProgressPoint[]
       maxWeightKg: 0,
       bestOneRepMaxKg: 0,
       volumeKg: 0,
+      maxReps: 0,
+      totalReps: 0,
+      bestDurationSec: 0,
+      totalDurationSec: 0,
     };
     point.maxWeightKg = Math.max(point.maxWeightKg, set.weightKg);
-    point.bestOneRepMaxKg = Math.max(
-      point.bestOneRepMaxKg,
-      estimateOneRepMax(set.weightKg, set.reps),
-    );
-    point.volumeKg = roundTo2(point.volumeKg + set.weightKg * set.reps);
+    if (set.timed) {
+      point.bestDurationSec = Math.max(point.bestDurationSec, set.reps);
+      point.totalDurationSec += set.reps;
+    } else {
+      point.bestOneRepMaxKg = Math.max(
+        point.bestOneRepMaxKg,
+        estimateOneRepMax(set.weightKg, set.reps),
+      );
+      point.volumeKg = roundTo2(point.volumeKg + set.weightKg * set.reps);
+      if (set.weightKg === 0) point.maxReps = Math.max(point.maxReps, set.reps);
+      point.totalReps += set.reps;
+    }
     byWorkout.set(set.workoutId, point);
   }
   return [...byWorkout.values()].sort((a, b) => a.performedAt - b.performedAt);
+}
+
+export type ProgressMetric =
+  | 'maxWeightKg'
+  | 'bestOneRepMaxKg'
+  | 'volumeKg'
+  | 'maxReps'
+  | 'totalReps'
+  | 'bestDurationSec'
+  | 'totalDurationSec';
+
+export type MetricUnit = 'weight' | 'reps' | 'seconds';
+
+export const metricUnit = (metric: ProgressMetric): MetricUnit => {
+  if (metric === 'maxReps' || metric === 'totalReps') return 'reps';
+  if (metric === 'bestDurationSec' || metric === 'totalDurationSec') return 'seconds';
+  return 'weight';
+};
+
+/** How an exercise is measured, judging by what has been logged. */
+export type ProgressProfile = 'weighted' | 'bodyweight' | 'timed';
+
+export function progressProfile(
+  timed: boolean,
+  points: readonly Pick<ProgressPoint, 'maxWeightKg'>[],
+): ProgressProfile {
+  if (timed) return 'timed';
+  return points.length > 0 && points.every((point) => point.maxWeightKg === 0)
+    ? 'bodyweight'
+    : 'weighted';
+}
+
+/** Metrics worth charting for an exercise; the first one is the default. */
+export function progressMetrics(
+  profile: ProgressProfile,
+  points: readonly ProgressPoint[],
+): ProgressMetric[] {
+  switch (profile) {
+    case 'weighted':
+      return ['bestOneRepMaxKg', 'maxWeightKg', 'volumeKg'];
+    case 'bodyweight':
+      return ['maxReps', 'totalReps'];
+    case 'timed':
+      return points.some((point) => point.maxWeightKg > 0)
+        ? ['bestDurationSec', 'totalDurationSec', 'maxWeightKg']
+        : ['bestDurationSec', 'totalDurationSec'];
+  }
 }
 
 export const PROGRESS_RANGES = ['3m', '6m', '1y', 'all'] as const;

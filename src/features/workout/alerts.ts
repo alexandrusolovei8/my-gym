@@ -15,6 +15,8 @@ export function primeAudio(): void {
 
 export function playBeep(): void {
   if (!audioContext) return;
+  // Some browsers suspend the context while the app is in the background.
+  if (audioContext.state === 'suspended') void audioContext.resume();
   const oscillator = audioContext.createOscillator();
   const gain = audioContext.createGain();
   oscillator.type = 'sine';

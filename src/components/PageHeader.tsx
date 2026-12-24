@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { strings } from '@/lib/strings';
+import { ArrowLeftIcon } from './icons';
 
 interface PageHeaderProps {
   title: string;
@@ -19,7 +20,7 @@ export function PageHeader({ title, backTo, actions }: PageHeaderProps) {
           aria-label={strings.common.back}
           className="flex size-11 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400"
         >
-          ←
+          <ArrowLeftIcon />
         </Link>
       )}
       <h1 className="min-w-0 flex-1 truncate text-xl font-semibold text-slate-100">{title}</h1>

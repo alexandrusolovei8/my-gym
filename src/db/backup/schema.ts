@@ -25,6 +25,7 @@ export const exerciseSchema = z.object({
   equipment: z.enum(EQUIPMENT),
   isCustom: z.boolean(),
   measure: z.exactOptional(z.enum(SET_MEASURES)),
+  restSeconds: z.exactOptional(z.int().check(z.gte(0))),
   notes: z.exactOptional(z.string()),
 });
 

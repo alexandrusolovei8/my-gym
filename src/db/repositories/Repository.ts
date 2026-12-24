@@ -77,6 +77,22 @@ export class Repository<T extends BaseEntity> {
     });
   }
 
+  /**
+   * Like `modify`, but `change` returns the whole entity, so optional fields can
+   * be removed (a patch can only set them).
+   */
+  async rewrite(id: UUID, change: (current: T) => T): Promise<T> {
+    return this.table.db.transaction('rw', this.table, async () => {
+      const current = await this.getById(id);
+      if (!current) {
+        throw new EntityNotFoundError(this.entityName, id);
+      }
+      const next: T = { ...change(current), updatedAt: this.clock() };
+      await this.table.put(next);
+      return next;
+    });
+  }
+
   /** Marks the entity as deleted without removing it, so it can be synced later. */
   async softDelete(id: UUID): Promise<void> {
     await this.table.db.transaction('rw', this.table, async () => {

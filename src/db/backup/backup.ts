@@ -1,11 +1,12 @@
 import { toDisplayWeight, type WeightUnit } from '@/lib/units';
 import type { Table } from 'dexie';
 import { dayKey } from '@/lib/calendar';
-import { toCsv } from '@/lib/csv';
+import { CSV_DIALECTS, toCsv, type CsvFormat } from '@/lib/csv';
 import { formatWorkoutDate } from '@/lib/dates';
 import { groupSetsByExercise } from '@/lib/groupSets';
 import { estimateOneRepMax } from '@/lib/oneRepMax';
 import type { GymLogDB } from '../database';
+import { normalizeBuiltInExercise } from '../seed/builtInExercises';
 import type { BaseEntity, Exercise, Routine, Workout, WorkoutSet } from '../types';
 import {
   BACKUP_APP,
@@ -126,10 +127,15 @@ async function mergeTable<T extends BaseEntity>(
 /**
  * Merges a validated backup into the database in one transaction
  * (last write wins by `updatedAt`). Importing the same file twice changes nothing.
+ * Built-in exercises from old backups are re-stamped first, so an untouched
+ * default never overwrites an edit (see `normalizeBuiltInExercise`).
  */
 export async function importBackup(db: GymLogDB, backup: Backup): Promise<ImportResult> {
   return db.transaction('rw', [db.exercises, db.routines, db.workouts, db.sets], async () => ({
-    exercises: await mergeTable<Exercise>(db.exercises, backup.data.exercises),
+    exercises: await mergeTable<Exercise>(
+      db.exercises,
+      backup.data.exercises.map((exercise) => normalizeBuiltInExercise(exercise)),
+    ),
     routines: await mergeTable<Routine>(db.routines, backup.data.routines),
     workouts: await mergeTable<Workout>(db.workouts, backup.data.workouts),
     sets: await mergeTable<WorkoutSet>(db.sets, backup.data.sets),
@@ -154,9 +160,13 @@ export const setsCsvHeader = (unit: WeightUnit) =>
 
 /**
  * One row per set of every finished workout, oldest first. Weights in the
- * chosen unit (column names say which) with a dot decimal.
+ * chosen unit (column names say which); separator and decimal mark follow `format`.
  */
-export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Promise<string> {
+export async function exportSetsCsv(
+  db: GymLogDB,
+  unit: WeightUnit = 'kg',
+  format: CsvFormat = 'excel-es',
+): Promise<string> {
   const [workouts, sets, exercises] = await Promise.all([
     db.workouts.toArray(),
     db.sets.toArray(),
@@ -195,5 +205,5 @@ export async function exportSetsCsv(db: GymLogDB, unit: WeightUnit = 'kg'): Prom
       }),
     ),
   );
-  return toCsv(setsCsvHeader(unit), rows);
+  return toCsv(setsCsvHeader(unit), rows, CSV_DIALECTS[format]);
 }

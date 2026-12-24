@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { guard } from '@/components/guard';
 import { PageHeader } from '@/components/PageHeader';
 import { Segmented } from '@/components/Segmented';
 import { useToastStore } from '@/components/toastStore';
@@ -18,8 +19,10 @@ import { datedFilename, downloadText } from '@/features/settings/download';
 import { usePreferencesStore } from '@/features/settings/preferencesStore';
 import { useDemoData } from '@/features/settings/useDemoData';
 import { useStorageStatus } from '@/features/settings/useStorageStatus';
+import { RestSelect } from '@/features/workout/RestSelect';
 import { buildInfo } from '@/lib/buildInfo';
 import { formatBytes } from '@/lib/bytes';
+import { CSV_FORMATS } from '@/lib/csv';
 import { strings } from '@/lib/strings';
 import { WEIGHT_UNITS } from '@/lib/units';
 
@@ -36,6 +39,10 @@ export function SettingsPage() {
   const demo = useDemoData();
   const weightUnit = usePreferencesStore((state) => state.weightUnit);
   const setWeightUnit = usePreferencesStore((state) => state.setWeightUnit);
+  const restSeconds = usePreferencesStore((state) => state.restSeconds);
+  const setRestSeconds = usePreferencesStore((state) => state.setRestSeconds);
+  const csvFormat = usePreferencesStore((state) => state.csvFormat);
+  const setCsvFormat = usePreferencesStore((state) => state.setCsvFormat);
   const fileInput = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingImport | null>(null);
@@ -52,7 +59,7 @@ export function SettingsPage() {
   const exportCsv = async () => {
     downloadText(
       datedFilename('gymlog-series', 'csv'),
-      await exportSetsCsv(db, weightUnit),
+      await exportSetsCsv(db, weightUnit, csvFormat),
       'text/csv',
     );
     showToast({ message: strings.settings.exported });
@@ -68,7 +75,16 @@ export function SettingsPage() {
   const confirmImport = async () => {
     if (!pending) return;
     setPending(null);
-    const result = await importBackup(db, pending.backup);
+    let result;
+    try {
+      result = await importBackup(db, pending.backup);
+    } catch (error) {
+      console.error(error);
+      // The import is one transaction: nothing was written.
+      setImportError(strings.errors.importFailed);
+      showToast({ message: strings.errors.importFailed, tone: 'error' });
+      return;
+    }
     const totals = Object.values(result).reduce(
       (sum, counts) => ({ added: sum.added + counts.added, updated: sum.updated + counts.updated }),
       { added: 0, updated: 0 },
@@ -103,6 +119,23 @@ export function SettingsPage() {
           <p className="text-sm text-slate-400">{strings.settings.weightUnitHint}</p>
         </section>
 
+        <section aria-labelledby="settings-rest" className="flex flex-col gap-2">
+          <h2
+            id="settings-rest"
+            className="text-sm font-semibold tracking-wide text-slate-400 uppercase"
+          >
+            {strings.settings.rest}
+          </h2>
+          <RestSelect
+            label={strings.settings.restLabel}
+            value={restSeconds}
+            onChange={(seconds) => {
+              if (seconds !== undefined) setRestSeconds(seconds);
+            }}
+          />
+          <p className="text-sm text-slate-400">{strings.settings.restHint}</p>
+        </section>
+
         <section aria-labelledby="settings-data" className="flex flex-col gap-2">
           <h2
             id="settings-data"
@@ -111,12 +144,28 @@ export function SettingsPage() {
             {strings.settings.data}
           </h2>
           <p className="text-sm text-slate-400">{strings.settings.dataHint}</p>
-          <Button variant="secondary" block onClick={() => void exportJson()}>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => void guard(exportJson(), strings.errors.exportFailed)}
+          >
             {strings.settings.exportJson}
           </Button>
-          <Button variant="secondary" block onClick={() => void exportCsv()}>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => void guard(exportCsv(), strings.errors.exportFailed)}
+          >
             {strings.settings.exportCsv}
           </Button>
+          <Segmented
+            label={strings.settings.csvFormat}
+            options={CSV_FORMATS}
+            value={csvFormat}
+            onChange={setCsvFormat}
+            format={(format) => strings.settings.csvFormats[format]}
+          />
+          <p className="text-sm text-slate-400">{strings.settings.csvHint[csvFormat]}</p>
           <Button
             variant="secondary"
             block
@@ -136,7 +185,7 @@ export function SettingsPage() {
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';
-              if (file) void readFile(file);
+              if (file) void guard(readFile(file), strings.errors.readFailed);
             }}
           />
           {importError && (
@@ -163,9 +212,11 @@ export function SettingsPage() {
               variant="secondary"
               block
               onClick={() =>
-                void demo.remove().then(() => {
-                  showToast({ message: strings.settings.demoRemoved });
-                })
+                void guard(
+                  demo.remove().then(() => {
+                    showToast({ message: strings.settings.demoRemoved });
+                  }),
+                )
               }
             >
               {strings.settings.demoRemove}
@@ -176,9 +227,11 @@ export function SettingsPage() {
               variant="secondary"
               block
               onClick={() =>
-                void demo.load().then(() => {
-                  showToast({ message: strings.settings.demoLoaded });
-                })
+                void guard(
+                  demo.load().then(() => {
+                    showToast({ message: strings.settings.demoLoaded });
+                  }),
+                )
               }
             >
               {strings.settings.demoLoad}
@@ -202,7 +255,7 @@ export function SettingsPage() {
             </p>
           )}
           {storage.persistence === 'denied' && (
-            <Button variant="secondary" block onClick={() => void storage.request()}>
+            <Button variant="secondary" block onClick={() => void guard(storage.request())}>
               {strings.settings.storageRequest}
             </Button>
           )}
@@ -245,7 +298,7 @@ export function SettingsPage() {
               )}
             </p>
             <p className="text-sm text-slate-400">{strings.settings.importMergeHint}</p>
-            <Button block onClick={() => void confirmImport()}>
+            <Button block onClick={() => void guard(confirmImport())}>
               {strings.settings.importConfirm}
             </Button>
             <Button variant="ghost" block onClick={closeImport}>

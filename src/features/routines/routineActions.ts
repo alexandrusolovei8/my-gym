@@ -1,9 +1,11 @@
 import { repositories, type Repositories } from '@/db';
-import type { Routine, UUID } from '@/db/types';
+import type { Routine, RoutineItem, UUID } from '@/db/types';
 import { groupSetsByExercise } from '@/lib/groupSets';
 import {
   appendItem,
+  insertItem,
   itemsFromWorkout,
+  normalizeOrder,
   moveItem,
   replaceItem,
   removeItem,
@@ -30,8 +32,18 @@ export function createRoutineActions(repos: Repositories) {
       await changeItems(routineId, (items) => appendItem(items, exerciseId));
     },
 
-    async removeExercise(routineId: UUID, exerciseId: UUID): Promise<void> {
-      await changeItems(routineId, (items) => removeItem(items, exerciseId));
+    /** Removes an exercise. Returns the removed item (for `restoreItem`), if any. */
+    async removeExercise(routineId: UUID, exerciseId: UUID): Promise<RoutineItem | undefined> {
+      let removed: RoutineItem | undefined;
+      await changeItems(routineId, (items) => {
+        removed = normalizeOrder(items).find((item) => item.exerciseId === exerciseId);
+        return removeItem(items, exerciseId);
+      });
+      return removed;
+    },
+
+    async restoreItem(routineId: UUID, item: RoutineItem): Promise<void> {
+      await changeItems(routineId, (items) => insertItem(items, item));
     },
 
     async moveExercise(routineId: UUID, exerciseId: UUID, direction: -1 | 1): Promise<void> {

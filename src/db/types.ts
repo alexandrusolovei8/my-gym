@@ -55,6 +55,8 @@ export interface Exercise extends BaseEntity {
   isCustom: boolean;
   /** Missing means `reps`. With `time`, each set's `reps` holds seconds. */
   measure?: SetMeasure;
+  /** Rest after each set in seconds (0 = no timer). Missing means the default from Settings. */
+  restSeconds?: number;
   notes?: string;
 }
 
