@@ -12,6 +12,8 @@ interface NumberStepperProps {
   step: number;
   /** Accessible name of the value, e.g. "Peso de la serie 1 en kg". */
   label: string;
+  /** Visible unit shown after the number, e.g. "kg". */
+  suffix?: string;
   min?: number;
   /** Allow decimals when typing (weights) or only integers (reps). */
   decimal?: boolean;
@@ -28,6 +30,7 @@ export function NumberStepper({
   onStep,
   step,
   label,
+  suffix,
   min = 0,
   decimal = false,
   format = String,
@@ -44,10 +47,10 @@ export function NumberStepper({
   };
 
   const buttonClass =
-    'flex h-11 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-2xl leading-none text-slate-100 active:bg-slate-700 focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-40';
+    'flex h-11 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-2xl leading-none text-slate-100 active:bg-slate-700 focus-visible:outline-2 focus-visible:outline-emerald-400 disabled:opacity-40';
 
   return (
-    <div className="flex min-w-0 items-center">
+    <div className="flex min-w-0 items-center gap-1">
       <button
         type="button"
         className={buttonClass}
@@ -60,24 +63,31 @@ export function NumberStepper({
       >
         −
       </button>
-      <input
-        className="w-full min-w-0 bg-transparent text-center text-lg font-semibold text-slate-100 tabular-nums focus:rounded-md focus:bg-slate-800 focus:outline-2 focus:outline-emerald-400"
-        aria-label={label}
-        inputMode={decimal ? 'decimal' : 'numeric'}
-        enterKeyHint="done"
-        value={draft ?? format(value)}
-        onFocus={(event) => {
-          setDraft(format(value));
-          event.currentTarget.select();
-        }}
-        onChange={(event) => {
-          setDraft(event.target.value);
-        }}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') event.currentTarget.blur();
-        }}
-      />
+      <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
+        <input
+          className={`min-h-11 w-full min-w-0 bg-transparent text-lg font-semibold text-slate-100 tabular-nums focus:rounded-md focus:bg-slate-800 focus:outline-2 focus:outline-emerald-400 ${suffix ? 'text-right' : 'text-center'}`}
+          aria-label={label}
+          inputMode={decimal ? 'decimal' : 'numeric'}
+          enterKeyHint="done"
+          value={draft ?? format(value)}
+          onFocus={(event) => {
+            setDraft(format(value));
+            event.currentTarget.select();
+          }}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
+        />
+        {suffix && (
+          <span className="w-full min-w-0 text-left text-xs font-medium text-slate-400">
+            {suffix}
+          </span>
+        )}
+      </div>
       <button
         type="button"
         className={buttonClass}

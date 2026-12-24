@@ -3,6 +3,8 @@ import { create } from 'zustand';
 export interface Toast {
   id: number;
   message: string;
+  /** `error` is announced assertively and drawn in red. */
+  tone?: 'error';
   actionLabel?: string;
   onAction?: () => void;
 }

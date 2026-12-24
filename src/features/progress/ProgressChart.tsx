@@ -9,14 +9,14 @@ import {
 } from 'recharts';
 import { formatShortDate } from '@/lib/dates';
 import { formatWeight } from '@/lib/format';
-import type { ProgressPoint } from '@/lib/progressSeries';
+import { metricUnit, type ProgressMetric, type ProgressPoint } from '@/lib/progressSeries';
+import { strings } from '@/lib/strings';
 import { toDisplayWeight, type WeightUnit } from '@/lib/units';
-
-export type ProgressMetric = 'maxWeightKg' | 'bestOneRepMaxKg' | 'volumeKg';
 
 interface ProgressChartProps {
   points: readonly ProgressPoint[];
   metric: ProgressMetric;
+  /** Unit of the weight metrics; reps and seconds need no conversion. */
   unit: WeightUnit;
 }
 
@@ -25,9 +25,11 @@ interface ProgressChartProps {
  * is only downloaded when the progress detail is opened.
  */
 export default function ProgressChart({ points, metric, unit }: ProgressChartProps) {
+  const kind = metricUnit(metric);
+  const suffix = kind === 'weight' ? unit : strings.progress.metricUnits[kind];
   const data = points.map((point) => ({
     performedAt: point.performedAt,
-    value: toDisplayWeight(point[metric], unit),
+    value: kind === 'weight' ? toDisplayWeight(point[metric], unit) : point[metric],
   }));
   return (
     <ResponsiveContainer width="100%" height={240}>
@@ -59,7 +61,7 @@ export default function ProgressChart({ points, metric, unit }: ProgressChartPro
           labelStyle={{ color: '#94a3b8' }}
           itemStyle={{ color: '#34d399' }}
           labelFormatter={(value) => formatShortDate(Number(value))}
-          formatter={(value) => [`${formatWeight(Number(value))} ${unit}`, '']}
+          formatter={(value) => [`${formatWeight(Number(value))} ${suffix}`, '']}
           separator=""
         />
         <Line

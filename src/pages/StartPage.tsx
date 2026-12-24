@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { guard } from '@/components/guard';
 import { ensurePersistentStorage } from '@/db/persistence';
 import { workoutActions } from '@/features/workout/workoutActions';
 import { strings } from '@/lib/strings';
@@ -11,9 +12,11 @@ export function StartPage() {
   useEffect(() => {
     let cancelled = false;
     void ensurePersistentStorage();
-    void workoutActions.startWorkout().then(() => {
-      if (!cancelled) void navigate('/workout', { replace: true });
-    });
+    void guard(
+      workoutActions.startWorkout().then(() => {
+        if (!cancelled) void navigate('/workout', { replace: true });
+      }),
+    );
     return () => {
       cancelled = true;
     };

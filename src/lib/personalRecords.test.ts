@@ -106,3 +106,30 @@ describe('liveRecords', () => {
     expect(result.size).toBe(0);
   });
 });
+
+describe('bodyweight and timed records', () => {
+  it('records repetitions for bodyweight sets instead of a 0 kg lift', () => {
+    const sets = [set('w1', 1, 0, 6), set('w2', 2, 0, 8)];
+
+    expect(findRecordEvents(sets).map((e) => [e.kind, e.value, e.previous])).toEqual([
+      ['reps', 8, 6],
+    ]);
+    expect(Object.keys(currentRecords(sets))).toEqual(['reps']);
+  });
+
+  it('records the longest hold of a timed exercise', () => {
+    const sets = [set('w1', 1, 0, 45, { timed: true }), set('w2', 2, 0, 60, { timed: true })];
+
+    expect(findRecordEvents(sets).map((e) => [e.kind, e.value, e.previous])).toEqual([
+      ['duration', 60, 45],
+    ]);
+  });
+
+  it('never lets a warm-up set a record', () => {
+    const sets = [set('w1', 1, 60, 8), set('w2', 2, 100, 8, { type: 'warmup' })];
+
+    expect(findRecordEvents(sets)).toEqual([]);
+    expect(currentRecords(sets).weight?.value).toBe(60);
+    expect(liveRecords(sets.slice(0, 1), sets.slice(1)).size).toBe(0);
+  });
+});

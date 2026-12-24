@@ -1,7 +1,16 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { guard } from '@/components/guard';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChartIcon,
+  MoreIcon,
+  SwapIcon,
+  TimerIcon,
+} from '@/components/icons';
 import { useToastStore } from '@/components/toastStore';
 import type { RoutineItem, UUID, WorkoutSet } from '@/db/types';
 import { MuscleGroupSelect } from '@/features/exercises/MuscleGroupSelect';
@@ -10,6 +19,8 @@ import type { RecordKind } from '@/lib/personalRecords';
 import { strings } from '@/lib/strings';
 import { useExercise } from './hooks';
 import { LastSessionSummary } from './LastSessionSummary';
+import { RestSelect } from './RestSelect';
+import { SetOptions } from './SetOptions';
 import { SetRow } from './SetRow';
 import { workoutActions } from './workoutActions';
 
@@ -30,7 +41,7 @@ interface ExerciseCardProps {
   replacePath?: string;
 }
 
-type Sheet = { kind: 'exercise' } | { kind: 'set'; set: WorkoutSet; index: number } | null;
+type Sheet = { kind: 'exercise' } | { kind: 'set'; setId: UUID } | null;
 
 export function ExerciseCard({
   workoutId,
@@ -44,22 +55,28 @@ export function ExerciseCard({
   replacePath,
 }: ExerciseCardProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const exercise = useExercise(exerciseId);
   const position = shownOrder?.indexOf(exerciseId) ?? -1;
   const move = (direction: -1 | 1) => {
-    if (shownOrder) void workoutActions.moveExercise(workoutId, shownOrder, exerciseId, direction);
+    if (shownOrder) {
+      void guard(workoutActions.moveExercise(workoutId, shownOrder, exerciseId, direction));
+    }
   };
-  const unit = usePreferencesStore((state) => state.weightUnit);
   const showToast = useToastStore((state) => state.show);
 
+  const defaultRest = usePreferencesStore((state) => state.restSeconds);
+
   const deleteSet = (set: WorkoutSet, index: number) => {
-    void workoutActions.deleteSet(set.id).then(() => {
-      showToast({
-        message: strings.workout.setDeleted(index),
-        actionLabel: strings.toast.undo,
-        onAction: () => void workoutActions.restoreSet(set.id),
-      });
-    });
+    void guard(
+      workoutActions.deleteSet(set.id).then(() => {
+        showToast({
+          message: strings.workout.setDeleted(index),
+          actionLabel: strings.toast.undo,
+          onAction: () => void guard(workoutActions.restoreSet(set.id)),
+        });
+      }),
+    );
   };
   const [sheet, setSheet] = useState<Sheet>(null);
   const closeSheet = useCallback(() => {
@@ -69,11 +86,39 @@ export function ExerciseCard({
   const name = exercise?.name ?? strings.common.loading;
   const timed = exercise?.measure === 'time';
 
+  const removeExercise = () => {
+    closeSheet();
+    void guard(
+      workoutActions.removeExercise(workoutId, exerciseId).then((setIds) => {
+        showToast({
+          message: strings.workout.exerciseRemoved(name),
+          actionLabel: strings.toast.undo,
+          onAction: () => void guard(workoutActions.restoreSets(setIds)),
+        });
+      }),
+    );
+  };
+
+  const selectedIndex = sheet?.kind === 'set' ? sets.findIndex((s) => s.id === sheet.setId) : -1;
+  const selectedSet = sets[selectedIndex];
+
   return (
     <section className="rounded-2xl bg-slate-900 p-2.5" aria-label={name}>
       <header className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold text-slate-100">{name}</h2>
+          <h2 className="text-lg font-semibold text-slate-100">
+            {/* Opens this exercise's history; the back arrow returns here. */}
+            <Link
+              to={`/progress/${exerciseId}`}
+              state={{ from: location.pathname }}
+              aria-label={name}
+              title={strings.workout.showProgress(name)}
+              className="flex min-h-11 max-w-full items-center gap-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-400"
+            >
+              <span className="truncate">{name}</span>
+              <ChartIcon width={16} height={16} className="shrink-0 text-emerald-400" />
+            </Link>
+          </h2>
           {target?.targetSets !== undefined && (
             <p className="text-sm text-sky-300">
               {strings.workout.target(
@@ -100,19 +145,10 @@ export function ExerciseCard({
             setSheet({ kind: 'exercise' });
           }}
         >
-          ⋯
+          <MoreIcon />
         </button>
       </header>
 
-      <div
-        className="grid grid-cols-[1.75rem_minmax(0,1.4fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1 text-center text-xs font-medium tracking-wide text-slate-400 uppercase"
-        aria-hidden="true"
-      >
-        <span>#</span>
-        <span>{unit}</span>
-        <span>{timed ? strings.workout.columns.seconds : strings.workout.columns.reps}</span>
-        <span>✓</span>
-      </div>
       <ol className="flex flex-col gap-1">
         {sets.map((set, position) => (
           <SetRow
@@ -121,9 +157,10 @@ export function ExerciseCard({
             set={set}
             index={position + 1}
             startsRestTimer={mode === 'active'}
+            restSeconds={exercise?.restSeconds}
             recordKinds={liveRecords?.get(set.id)}
-            onOpenActions={(selected, index) => {
-              setSheet({ kind: 'set', set: selected, index });
+            onOpenActions={(selected) => {
+              setSheet({ kind: 'set', setId: selected.id });
             }}
             onDelete={deleteSet}
           />
@@ -142,7 +179,10 @@ export function ExerciseCard({
         >
           − {strings.workout.removeSet}
         </Button>
-        <Button variant="ghost" onClick={() => void workoutActions.addSet(workoutId, exerciseId)}>
+        <Button
+          variant="ghost"
+          onClick={() => void guard(workoutActions.addSet(workoutId, exerciseId))}
+        >
           + {strings.workout.addSet}
         </Button>
       </div>
@@ -159,7 +199,7 @@ export function ExerciseCard({
                   move(-1);
                 }}
               >
-                ↑ {strings.workout.moveExerciseUp}
+                <ArrowUpIcon width={18} height={18} /> {strings.workout.moveExerciseUp}
               </Button>
               <Button
                 variant="secondary"
@@ -168,7 +208,7 @@ export function ExerciseCard({
                   move(1);
                 }}
               >
-                ↓ {strings.workout.moveExerciseDown}
+                <ArrowDownIcon width={18} height={18} /> {strings.workout.moveExerciseDown}
               </Button>
             </div>
           )}
@@ -178,19 +218,29 @@ export function ExerciseCard({
                 variant="secondary"
                 block
                 onClick={() => {
-                  void workoutActions.setExerciseMeasure(exercise.id, timed ? 'reps' : 'time');
+                  const measure = timed ? 'reps' : 'time';
+                  void guard(workoutActions.setExerciseMeasure(exercise.id, measure));
                 }}
               >
+                <TimerIcon width={20} height={20} />
                 {timed ? strings.workout.measureReps : strings.workout.measureTime}
               </Button>
               <p className="text-center text-sm text-slate-400">{strings.workout.measureHint}</p>
               <MuscleGroupSelect
                 value={exercise.muscleGroup}
                 onChange={(group) => {
-                  void workoutActions.setExerciseMuscleGroup(exercise.id, group);
+                  void guard(workoutActions.setExerciseMuscleGroup(exercise.id, group));
                 }}
               />
               <p className="text-center text-sm text-slate-400">{strings.workout.categoryHint}</p>
+              <RestSelect
+                label={strings.rest.exerciseLabel}
+                value={exercise.restSeconds}
+                fallback={defaultRest}
+                onChange={(seconds) => {
+                  void guard(workoutActions.setExerciseRest(exercise.id, seconds));
+                }}
+              />
             </>
           )}
           {replacePath && (
@@ -203,19 +253,12 @@ export function ExerciseCard({
                   void navigate(replacePath);
                 }}
               >
-                ⇄ {strings.workout.replaceExercise}
+                <SwapIcon width={20} height={20} /> {strings.workout.replaceExercise}
               </Button>
               <p className="text-center text-sm text-slate-400">{strings.workout.replaceHint}</p>
             </>
           )}
-          <Button
-            variant="danger"
-            block
-            onClick={() => {
-              closeSheet();
-              void workoutActions.removeExercise(workoutId, exerciseId);
-            }}
-          >
+          <Button variant="danger" block onClick={removeExercise}>
             {strings.workout.removeExercise}
           </Button>
           <Button variant="secondary" block onClick={closeSheet}>
@@ -225,36 +268,23 @@ export function ExerciseCard({
       </BottomSheet>
 
       <BottomSheet
-        open={sheet?.kind === 'set'}
-        title={sheet?.kind === 'set' ? `${name} · ${strings.workout.setLabel(sheet.index)}` : ''}
+        open={selectedSet !== undefined}
+        title={selectedSet ? `${name} · ${strings.workout.setLabel(selectedIndex + 1)}` : ''}
         onClose={closeSheet}
       >
-        {sheet?.kind === 'set' && (
-          <div className="flex flex-col gap-2">
-            <Button
-              variant="secondary"
-              block
-              onClick={() => {
-                closeSheet();
-                void workoutActions.duplicateSet(sheet.set.id);
-              }}
-            >
-              {strings.workout.duplicateSet}
-            </Button>
-            <Button
-              variant="danger"
-              block
-              onClick={() => {
-                closeSheet();
-                deleteSet(sheet.set, sheet.index);
-              }}
-            >
-              {strings.workout.deleteSet}
-            </Button>
-            <Button variant="ghost" block onClick={closeSheet}>
-              {strings.common.cancel}
-            </Button>
-          </div>
+        {selectedSet && (
+          <SetOptions
+            set={selectedSet}
+            onClose={closeSheet}
+            onDuplicate={() => {
+              closeSheet();
+              void guard(workoutActions.duplicateSet(selectedSet.id));
+            }}
+            onDelete={() => {
+              closeSheet();
+              deleteSet(selectedSet, selectedIndex + 1);
+            }}
+          />
         )}
       </BottomSheet>
     </section>

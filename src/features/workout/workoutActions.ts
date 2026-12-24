@@ -7,6 +7,12 @@ import { moveId } from '@/lib/groupSets';
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'type' | 'completed'>>;
 
+/** A set's weight before a bulk change, so it can be undone. */
+export interface PreviousWeight {
+  setId: UUID;
+  weightKg: number;
+}
+
 /** What `deleteWorkout` removed, so it can be undone exactly. */
 export interface DeletedWorkout {
   workoutId: UUID;
@@ -67,7 +73,7 @@ export function createWorkoutActions(repos: Repositories) {
             exerciseId: item.exerciseId,
             order,
             ...values,
-            type: 'normal',
+            type: values.type ?? 'normal',
             completed: false,
           });
         }
@@ -106,7 +112,7 @@ export function createWorkoutActions(repos: Repositories) {
         exerciseId,
         order: nextOrder(current),
         ...values,
-        type: 'normal',
+        type: values.type ?? 'normal',
         completed: false,
       });
     },
@@ -119,7 +125,6 @@ export function createWorkoutActions(repos: Repositories) {
       }
     },
 
-    /** Relative change from a stepper button (+/-), safe against fast repeated taps. */
     /** Adds ±delta reps atomically, so fast taps are never lost. */
     async stepReps(setId: UUID, delta: number): Promise<WorkoutSet> {
       return repos.sets.increment(setId, 'reps', delta);
@@ -161,9 +166,77 @@ export function createWorkoutActions(repos: Repositories) {
       await repos.sets.restore(setId);
     },
 
-    async removeExercise(workoutId: UUID, exerciseId: UUID): Promise<void> {
+    /** Removes an exercise from a workout. Returns the set ids for `restoreSets`. */
+    async removeExercise(workoutId: UUID, exerciseId: UUID): Promise<UUID[]> {
       const sets = await setsOfExercise(workoutId, exerciseId);
       await Promise.all(sets.map((set) => repos.sets.softDelete(set.id)));
+      return sets.map((set) => set.id);
+    },
+
+    /** Undo for `removeExercise`: the exercise returns with its sets, in its place. */
+    async restoreSets(setIds: readonly UUID[]): Promise<void> {
+      await Promise.all(setIds.map((id) => repos.sets.restore(id)));
+    },
+
+    /** Sets or clears (`undefined`) the perceived effort of a set. */
+    async setRpe(setId: UUID, rpe: number | undefined): Promise<WorkoutSet> {
+      return repos.sets.rewrite(setId, ({ rpe: _previous, ...set }) => ({
+        ...set,
+        ...(rpe !== undefined && { rpe }),
+      }));
+    },
+
+    /**
+     * Copies a set's weight to the sets after it in the same exercise that are
+     * still to be done. Returns the old weights for `restoreWeights`.
+     */
+    async applyWeightToRest(setId: UUID): Promise<PreviousWeight[]> {
+      const source = await repos.sets.getById(setId);
+      if (!source) return [];
+      const targets = (await setsOfExercise(source.workoutId, source.exerciseId)).filter(
+        (set) => set.order > source.order && !set.completed && set.weightKg !== source.weightKg,
+      );
+      await Promise.all(
+        targets.map((set) => repos.sets.update(set.id, { weightKg: source.weightKg })),
+      );
+      return targets.map((set) => ({ setId: set.id, weightKg: set.weightKg }));
+    },
+
+    async restoreWeights(previous: readonly PreviousWeight[]): Promise<void> {
+      await Promise.all(
+        previous.map(({ setId, weightKg }) => repos.sets.update(setId, { weightKg })),
+      );
+    },
+
+    /** Moves a finished workout to another date and/or changes its training time. */
+    async updateSchedule(
+      workoutId: UUID,
+      schedule: { startedAt: number; durationMs: number },
+    ): Promise<Workout> {
+      return repos.workouts.rewrite(
+        workoutId,
+        ({ pausedAt: _pausedAt, pausedMs: _pausedMs, ...workout }) => ({
+          ...workout,
+          startedAt: schedule.startedAt,
+          endedAt: schedule.startedAt + Math.max(0, schedule.durationMs),
+        }),
+      );
+    },
+
+    /** Bodyweight of the day, kept on the workout; `undefined` removes it. */
+    async setBodyweight(workoutId: UUID, kg: number | undefined): Promise<Workout> {
+      return repos.workouts.rewrite(workoutId, ({ bodyweightKg: _previous, ...workout }) => ({
+        ...workout,
+        ...(kg !== undefined && kg > 0 && { bodyweightKg: kg }),
+      }));
+    },
+
+    /** Rest for one exercise; `undefined` goes back to the default from Settings. */
+    async setExerciseRest(exerciseId: UUID, seconds: number | undefined): Promise<Exercise> {
+      return repos.exercises.rewrite(exerciseId, ({ restSeconds: _previous, ...exercise }) => ({
+        ...exercise,
+        ...(seconds !== undefined && { restSeconds: seconds }),
+      }));
     },
 
     async finishWorkout(workoutId: UUID, options: FinishOptions): Promise<void> {
@@ -219,11 +292,11 @@ export function createWorkoutActions(repos: Repositories) {
       );
     },
 
-    /** Log an exercise in seconds (holds) or reps, everywhere. */
     async setExerciseMuscleGroup(exerciseId: UUID, muscleGroup: MuscleGroup): Promise<Exercise> {
       return repos.exercises.update(exerciseId, { muscleGroup });
     },
 
+    /** Log an exercise in seconds (holds) or reps, everywhere. */
     async setExerciseMeasure(exerciseId: UUID, measure: SetMeasure): Promise<Exercise> {
       return repos.exercises.update(exerciseId, { measure });
     },

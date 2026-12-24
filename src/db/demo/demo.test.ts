@@ -12,7 +12,7 @@ describe('demo data', () => {
 
   beforeEach(async () => {
     ctx = createTestDb(NOW);
-    await seedExercises(ctx.db, ctx.clock);
+    await seedExercises(ctx.db);
   });
 
   afterEach(async () => {
@@ -28,7 +28,7 @@ describe('demo data', () => {
     expect(routines.map((r) => r.name)).toEqual(['Torso', 'Pierna']);
     expect(workouts.length).toBeGreaterThan(35);
     expect(workouts.every((w) => w.endedAt !== undefined && w.endedAt < NOW)).toBe(true);
-    expect(sets.every((s) => s.id.startsWith('demo-') && s.weightKg > 0)).toBe(true);
+    expect(sets.every((s) => s.id.startsWith('demo-') && s.reps > 0)).toBe(true);
     // At least one session every week, so the streak looks like real use.
     expect(
       weeklyStreak(
@@ -36,6 +36,19 @@ describe('demo data', () => {
         NOW,
       ),
     ).toBeGreaterThanOrEqual(15);
+  });
+
+  it('shows off bodyweight and timed exercises, warm-ups, RPE and weigh-ins', async () => {
+    const { workouts, sets } = generateDemoBackup(NOW).data;
+    const of = (id: string) => sets.filter((s) => s.exerciseId === id);
+
+    expect(of('seed-dominadas').length).toBeGreaterThan(20);
+    expect(of('seed-dominadas').every((s) => s.weightKg === 0)).toBe(true);
+    expect((await ctx.repos.exercises.getById('seed-plancha'))?.measure).toBe('time');
+    expect(of('seed-plancha').length).toBeGreaterThan(20);
+    expect(sets.some((s) => s.type === 'warmup')).toBe(true);
+    expect(sets.some((s) => s.rpe !== undefined)).toBe(true);
+    expect(workouts.filter((w) => w.bodyweightKg !== undefined).length).toBeGreaterThan(10);
   });
 
   it('only references built-in exercises', async () => {

@@ -5,6 +5,26 @@
 
 [![CI](https://github.com/alexandrusolovei8/my-gym/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandrusolovei8/my-gym/actions/workflows/ci.yml)
 
+## Overview (English)
+
+GymLog is an **offline-first PWA workout tracker** built to be used one-handed between sets. All
+data stays on the device (IndexedDB): no account, no backend, works in airplane mode.
+
+**[▶ Try the live demo](https://my-gym.amplify.app/?demo=1)**: the link loads 16 weeks of sample
+training, and a banner removes it with one tap.
+
+- **Logging:** warm-up, drop and failure sets, optional RPE, bodyweight and timed exercises, copy a
+  weight to the remaining sets, undo for every removal.
+- **Rest timer:** per-exercise duration, progress bar, sound and vibration, screen kept awake.
+- **Progress:** personal records (weight, estimated 1RM, reps, hold time), weekly sets per muscle
+  group, bodyweight trend, streak and calendar.
+- **Your data:** versioned JSON backups validated before a merge import, CSV export for Excel.
+- **Stack:** React, strict TypeScript, Vite, Tailwind CSS, Dexie, Zustand, Vitest, Playwright + axe.
+
+The UI is in Spanish. The rest of this document is too; code and comments are in English.
+
+## En español
+
 GymLog es una app personal que uso a diario y, a la vez, un proyecto de portfolio. Los datos se
 guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión dentro del gimnasio.
 
@@ -13,17 +33,20 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Pruébala en 10 segundos
 
-1. Abre **[my-gym.amplify.app](https://my-gym.amplify.app/)** en el
-   móvil o el ordenador (o ejecútala en local, ver abajo).
-2. En Inicio pulsa **Probar con datos de ejemplo**: carga 16 semanas de entrenamientos realistas.
-3. Mira la pestaña **Progreso**, entra en un ejercicio y empieza la rutina _Torso_.
-4. Cuando termines, bórralos en **Ajustes → Borrar datos de ejemplo**.
+1. Abre **[my-gym.amplify.app/?demo=1](https://my-gym.amplify.app/?demo=1)** en el móvil o el
+   ordenador: carga 16 semanas de entrenamientos de ejemplo (o entra sin `?demo=1` y pulsa
+   **Probar con datos de ejemplo**).
+2. Mira la pestaña **Progreso**, entra en un ejercicio y empieza la rutina _Torso_.
+3. Cuando termines, pulsa **Salir de la demo** en el aviso inferior.
+
+El enlace de demo nunca carga datos si ya tienes entrenamientos propios.
 
 <p align="center">
   <img src="docs/screenshots/flujo.gif" alt="Recorrido: datos de ejemplo, progreso, gráfica de un ejercicio y entrenamiento con récord" width="300" />
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/inicio.png" alt="Inicio con racha semanal, última sesión y siguiente rutina" width="280" />
   <img src="docs/screenshots/sesion-activa.png" alt="Sesión activa con series, steppers y temporizador de descanso" width="280" />
   <img src="docs/screenshots/anadir-ejercicio.png" alt="Buscador de ejercicios con filtros por grupo muscular" width="280" />
 </p>
@@ -38,46 +61,57 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 
 ## Qué puedes hacer ya
 
-- Empezar un entrenamiento (o continuar el que dejaste abierto) con un toque.
+- **Inicio como panel:** racha, entrenamientos de la semana, resumen de la última sesión y la
+  siguiente rutina lista para empezar.
 - Añadir ejercicios con un buscador que ignora tildes y mayúsculas, filtrar por grupo muscular o
   crear un ejercicio propio al vuelo.
 - Registrar series con botones grandes de −/+ (2,5 kg y 1 rep) o escribiendo el número, y marcarlas
-  como hechas. Duplicar o borrar series y quitar ejercicios.
+  como hechas. Duplicar o borrar series y quitar ejercicios, siempre con opción de **deshacer**.
+- **Tipos de serie** (calentamiento `W`, drop set `D`, al fallo `F`) y **RPE** opcional. El
+  calentamiento no cuenta para récords, volumen ni series por grupo muscular.
+- **Aplicar un peso al resto de series** pendientes del ejercicio.
+- **Notas y peso corporal** en la propia sesión, y título de cada ejercicio que lleva a su progreso.
 - Ver qué hiciste **la última vez** en cada ejercicio; la nueva serie N se precarga con la serie N
   de entonces.
-- Temporizador de descanso (90 s, ajustable ±15 s) que arranca al completar una serie y avisa con
-  vibración y un pitido. Sobrevive a recargar la página.
+- **Temporizador de descanso** con duración por defecto y por ejercicio, barra de progreso, ±15 s,
+  vibración y pitido. Sobrevive a recargar la página y, si vuelves tarde, dice cuándo terminó. La
+  pantalla no se apaga durante el entrenamiento (donde el navegador lo permite).
 - Terminar con un resumen (duración, ejercicios, series y volumen) o descartar el entrenamiento.
 - **Historial** agrupado por mes, con duración, series, volumen y ejercicios de cada sesión. El
-  detalle se puede editar (series, ejercicios y notas) y borrar con opción de **deshacer**.
+  detalle se puede editar (fecha, duración, series, ejercicios, notas y peso corporal) y borrar con
+  opción de **deshacer**.
 - **Rutinas** con series y repeticiones objetivo, ordenables con ↑/↓. Al empezar desde una rutina
   se crean las series objetivo precargadas con la última vez (o con las reps objetivo si es la
   primera) y se muestra el objetivo en cada ejercicio.
 - **Guardar como rutina** cualquier entrenamiento del historial.
-- **Progreso:** racha de semanas seguidas, calendario mensual, últimos récords personales y, por
-  ejercicio, peso máximo, **1RM estimado** (Epley) y mejor serie, con gráficas por periodo
-  (3 meses, 6 meses, 1 año, todo) y el historial de récords.
-- 🏆 Aviso de **récord personal en directo** al completar una serie durante el entrenamiento.
+- **Progreso:** racha de semanas seguidas, calendario mensual, **series semanales por grupo
+  muscular**, **peso corporal**, últimos récords personales y, por ejercicio, peso máximo, **1RM
+  estimado** (Epley), mejor serie (peso × reps) y volumen, con gráficas por periodo (3 meses,
+  6 meses, 1 año, todo).
+- **Récords sin peso:** máximo de repeticiones en ejercicios con el peso corporal y máximo tiempo
+  en isométricos.
+- Aviso de **récord personal en directo** al completar una serie durante el entrenamiento.
 - **Isométricos por tiempo:** las series de aguante (plancha, sentadilla en pared…) se registran en
   segundos y no cuentan para el volumen ni el 1RM; cualquier ejercicio se puede cambiar a tiempo.
 - **Ejercicios propios con categoría:** al crear un ejercicio se elige su categoría (espalda,
   pecho, pliometría…) y si se registra en repeticiones o segundos; la categoría de cualquier
-  ejercicio se puede cambiar desde su menú ⋯.
+  ejercicio se puede cambiar desde su menú de opciones.
 - **kg o lb** a elegir en Ajustes: los datos siempre se guardan en kg y los steppers saltan de
   2,5 kg o de 5 lb.
-- **Modo demo** con datos de ejemplo que se borran sin tocar tus datos.
-- **Ajustes:** exportar una copia de seguridad (JSON) o las series (CSV para Excel), importar una
-  copia validada que se fusiona con tus datos y ver si el almacenamiento está protegido.
+- **Modo demo** (también con `?demo=1`) con datos de ejemplo que se borran sin tocar tus datos.
+- **Ajustes:** exportar una copia de seguridad (JSON) o las series (CSV para Excel en español, con
+  `;`, o estándar), importar una copia validada que se fusiona con tus datos y ver si el
+  almacenamiento está protegido.
 
 ## Calidad
 
 | Qué                | Cómo                                                                                      |
 | ------------------ | ----------------------------------------------------------------------------------------- |
-| Tests unitarios    | 155 tests (Vitest): funciones puras, repositorios y flujos de pantalla completos          |
-| E2E                | Playwright en CI: offline, flujo completo con copia de seguridad, teclado                 |
+| Tests unitarios    | 240 tests (Vitest): funciones puras, repositorios y flujos de pantalla completos          |
+| E2E                | Playwright en CI: offline, flujo completo con copia de seguridad, teclado, enlace de demo |
 | Accesibilidad      | axe (WCAG 2.1 AA) en cada pantalla con datos reales, foco visible, movimiento reducido    |
-| Lighthouse (móvil) | Rendimiento 99 · Accesibilidad 100 · Buenas prácticas 100 · SEO 100                       |
-| Tamaño             | 128 KiB gzip para entrenar; gráficas y copias se cargan bajo demanda                      |
+| Lighthouse (móvil) | En la v1.0: Rendimiento 99 · Accesibilidad 100 · Buenas prácticas 100 · SEO 100           |
+| Tamaño             | 137 KiB gzip de JavaScript para entrenar; gráficas y copias se cargan bajo demanda        |
 | Tipos              | TypeScript estricto (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), sin `any` |
 
 ## Objetivos del MVP
@@ -94,7 +128,7 @@ guardan en el propio dispositivo (IndexedDB), así que funciona sin conexión de
 | Área         | Tecnología                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | UI           | React 18, TypeScript (estricto), Tailwind CSS 4, React Router                             |
-| Estado de UI | Zustand (solo el temporizador de descanso, persistido)                                    |
+| Estado de UI | Zustand (temporizador de descanso y preferencias, persistidos)                            |
 | Build        | Vite                                                                                      |
 | Datos        | IndexedDB con Dexie.js y `dexie-react-hooks`                                              |
 | Validación   | Zod (`zod/mini`) para validar las copias de seguridad importadas                          |
@@ -198,6 +232,8 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - [0003 · PWA: actualizaciones con aviso, precache y despliegue](docs/decisions/0003-pwa-actualizaciones-y-despliegue.md)
 - [0004 · Copias de seguridad, importación por fusión y progreso calculado](docs/decisions/0004-copias-de-seguridad-y-progreso.md)
 - [0005 · kg/lb solo en la presentación y datos de ejemplo identificables](docs/decisions/0005-unidades-y-datos-de-ejemplo.md)
+- [0006 · Despliegue en AWS Amplify](docs/decisions/0006-despliegue-aws-amplify.md)
+- [0007 · Marcas de tiempo del catálogo, descanso, peso corporal y CSV](docs/decisions/0007-marcas-del-catalogo-descanso-y-csv.md)
 
 ### Capa de datos
 
@@ -209,6 +245,10 @@ Las decisiones relevantes están documentadas como ADR en [`docs/decisions/`](do
 - **Catálogo inicial** de ~90 ejercicios en español (incluida pliometría e isométricos) con ids
   deterministas; los nuevos se añaden solos al actualizar la app.
 - Los pesos se guardan **siempre en kg**.
+
+## Licencia
+
+[MIT](LICENSE).
 
 ## Hoja de ruta
 

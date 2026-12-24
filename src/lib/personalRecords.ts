@@ -2,7 +2,11 @@ import type { SetType } from '@/db/types';
 import { roundTo2 } from './math';
 import { estimateOneRepMax } from './oneRepMax';
 
-export const RECORD_KINDS = ['weight', 'oneRepMax', 'setVolume'] as const;
+/**
+ * `reps` is the rep record at bodyweight (sets with no added weight) and
+ * `duration` the longest hold of an exercise logged in seconds.
+ */
+export const RECORD_KINDS = ['weight', 'oneRepMax', 'setVolume', 'reps', 'duration'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 /** A set with the start time of the workout it belongs to. */
@@ -12,10 +16,13 @@ export interface PerformedSet {
   workoutId: string;
   order: number;
   weightKg: number;
+  /** Repetitions, or seconds held when `timed`. */
   reps: number;
   type: SetType;
   completed: boolean;
   performedAt: number;
+  /** The exercise is logged in seconds. */
+  timed?: boolean;
 }
 
 export interface RecordEvent {
@@ -38,10 +45,14 @@ export function isRecordEligible(set: Pick<PerformedSet, 'completed' | 'type' | 
   return set.completed && set.type !== 'warmup' && set.reps > 0;
 }
 
-export function recordValue(
-  kind: RecordKind,
-  set: Pick<PerformedSet, 'weightKg' | 'reps'>,
-): number {
+type ValuedSet = Pick<PerformedSet, 'weightKg' | 'reps' | 'timed'>;
+
+/** What a set is worth for a kind of record; 0 means it does not compete. */
+export function recordValue(kind: RecordKind, set: ValuedSet): number {
+  if (set.timed) {
+    if (kind === 'duration') return set.reps;
+    return kind === 'weight' ? set.weightKg : 0;
+  }
   switch (kind) {
     case 'weight':
       return set.weightKg;
@@ -49,17 +60,22 @@ export function recordValue(
       return estimateOneRepMax(set.weightKg, set.reps);
     case 'setVolume':
       return roundTo2(set.weightKg * set.reps);
+    case 'reps':
+      return set.weightKg === 0 ? set.reps : 0;
+    case 'duration':
+      return 0;
   }
 }
 
 /** Best set of a group for a kind (ties: the earliest in the workout). */
-function bestSet<T extends Pick<PerformedSet, 'weightKg' | 'reps' | 'order'>>(
+function bestSet<T extends ValuedSet & Pick<PerformedSet, 'order'>>(
   sets: readonly T[],
   kind: RecordKind,
 ): T | undefined {
   let best: T | undefined;
   for (const set of sets) {
     const value = recordValue(kind, set);
+    if (value <= 0) continue;
     if (
       !best ||
       value > recordValue(kind, best) ||
@@ -80,6 +96,18 @@ function groupByWorkout(sets: readonly PerformedSet[]): PerformedSet[][] {
   }
   return [...groups.values()];
 }
+
+const toEvent = (kind: RecordKind, set: PerformedSet, previous: number): RecordEvent => ({
+  kind,
+  exerciseId: set.exerciseId,
+  setId: set.id,
+  workoutId: set.workoutId,
+  performedAt: set.performedAt,
+  value: recordValue(kind, set),
+  previous,
+  weightKg: set.weightKg,
+  reps: set.reps,
+});
 
 /**
  * Chronological list of personal records. The first session of an exercise is
@@ -108,17 +136,7 @@ export function findRecordEvents(sets: readonly PerformedSet[]): RecordEvent[] {
         const key = `${exerciseId}:${kind}`;
         const previous = bests.get(key);
         if (previous !== undefined && value > previous) {
-          events.push({
-            kind,
-            exerciseId,
-            setId: best.id,
-            workoutId: best.workoutId,
-            performedAt: best.performedAt,
-            value,
-            previous,
-            weightKg: best.weightKg,
-            reps: best.reps,
-          });
+          events.push(toEvent(kind, best, previous));
         }
         if (previous === undefined || value > previous) bests.set(key, value);
       }
@@ -134,31 +152,20 @@ export function currentRecords(sets: readonly PerformedSet[]): ExerciseRecords {
   const records: ExerciseRecords = {};
   for (const kind of RECORD_KINDS) {
     const best = bestSet(eligible, kind);
-    if (!best || recordValue(kind, best) <= 0) continue;
-    records[kind] = {
-      kind,
-      exerciseId: best.exerciseId,
-      setId: best.id,
-      workoutId: best.workoutId,
-      performedAt: best.performedAt,
-      value: recordValue(kind, best),
-      previous: 0,
-      weightKg: best.weightKg,
-      reps: best.reps,
-    };
+    if (best) records[kind] = toEvent(kind, best, 0);
   }
   return records;
 }
 
 type LiveSet = Pick<
   PerformedSet,
-  'id' | 'exerciseId' | 'order' | 'weightKg' | 'reps' | 'type' | 'completed'
+  'id' | 'exerciseId' | 'order' | 'weightKg' | 'reps' | 'type' | 'completed' | 'timed'
 >;
 
 /**
  * Records being set in the workout in progress: for each exercise and kind,
  * the best completed set of today when it beats every previous workout.
- * Returns setId -> kinds, for the 🏆 badge.
+ * Returns setId -> kinds, for the trophy badge.
  */
 export function liveRecords(
   previousSets: readonly LiveSet[],
@@ -169,11 +176,11 @@ export function liveRecords(
 
   for (const exerciseId of exerciseIds) {
     const before = previousSets.filter((s) => s.exerciseId === exerciseId && isRecordEligible(s));
-    if (before.length === 0) continue; // first time: baseline, no record
     const today = currentSets.filter((s) => s.exerciseId === exerciseId && isRecordEligible(s));
 
     for (const kind of RECORD_KINDS) {
-      const previousBest = Math.max(...before.map((set) => recordValue(kind, set)));
+      const previousBest = Math.max(0, ...before.map((set) => recordValue(kind, set)));
+      if (previousBest === 0) continue; // first time: baseline, no record
       const best = bestSet(today, kind);
       if (best && recordValue(kind, best) > previousBest) {
         result.set(best.id, [...(result.get(best.id) ?? []), kind]);

@@ -1,55 +1,92 @@
 import { lazy, Suspense, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { TrophyIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { Segmented } from '@/components/Segmented';
 import { useExerciseProgress } from '@/features/progress/hooks';
-import type { ProgressMetric } from '@/features/progress/ProgressChart';
+import { formatRecord } from '@/features/progress/recordFormat';
 import { useWeightFormat } from '@/features/settings/useWeightFormat';
 import { useNow } from '@/features/workout/useNow';
 import { formatShortDate } from '@/lib/dates';
 import { isReliableEstimate } from '@/lib/oneRepMax';
-import { RECORD_KINDS } from '@/lib/personalRecords';
-import { filterByRange, PROGRESS_RANGES, type ProgressRange } from '@/lib/progressSeries';
+import { RECORD_KINDS, type RecordKind } from '@/lib/personalRecords';
+import {
+  filterByRange,
+  metricUnit,
+  PROGRESS_RANGES,
+  progressMetrics,
+  progressProfile,
+  type ProgressMetric,
+  type ProgressProfile,
+  type ProgressRange,
+} from '@/lib/progressSeries';
 import { strings } from '@/lib/strings';
 
 const ProgressChart = lazy(() => import('@/features/progress/ProgressChart'));
 
-const METRICS: ProgressMetric[] = ['maxWeightKg', 'bestOneRepMaxKg', 'volumeKg'];
+/** Records that always have a card; others appear once there is one. */
+const MAIN_KINDS: Record<ProgressProfile, readonly RecordKind[]> = {
+  weighted: ['weight', 'oneRepMax', 'setVolume'],
+  bodyweight: ['reps'],
+  timed: ['duration'],
+};
+
+const COLUMNS = ['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-2'];
 
 export function ExerciseProgressPage() {
   const { exerciseId = '' } = useParams();
+  const location = useLocation();
   const progress = useExerciseProgress(exerciseId);
   const now = useNow(60_000);
   const weight = useWeightFormat();
-  const [metric, setMetric] = useState<ProgressMetric>('bestOneRepMaxKg');
+  const [chosenMetric, setMetric] = useState<ProgressMetric | null>(null);
   const [range, setRange] = useState<ProgressRange>('6m');
+  // Opened from a workout: the back arrow returns there.
+  const from = (location.state as { from?: unknown } | null)?.from;
+  const backTo = typeof from === 'string' ? from : '/progress';
 
   if (progress === null) return <Navigate to="/progress" replace />;
   if (progress === undefined) return <p className="p-6 text-slate-400">{strings.common.loading}</p>;
 
   const { exercise, records, events } = progress;
+  const timed = exercise.measure === 'time';
+  const profile =
+    progress.points.length === 0 && !timed && exercise.equipment === 'bodyweight'
+      ? 'bodyweight'
+      : progressProfile(timed, progress.points);
+  const metrics = progressMetrics(profile, progress.points);
+  const metric =
+    chosenMetric && metrics.includes(chosenMetric) ? chosenMetric : (metrics[0] ?? 'volumeKg');
+  const kinds = RECORD_KINDS.filter((kind) => MAIN_KINDS[profile].includes(kind) || records[kind]);
   const points = filterByRange(progress.points, range, now);
   const metricName = strings.progress.metrics[metric];
+  const unitKind = metricUnit(metric);
+  const unitName = unitKind === 'weight' ? weight.unit : strings.progress.metricUnits[unitKind];
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
-      <PageHeader title={exercise.name} backTo="/progress" />
+      <PageHeader title={exercise.name} backTo={backTo} />
       <main className="flex flex-col gap-4 p-3">
-        <dl className="grid grid-cols-3 gap-2">
-          {RECORD_KINDS.map((kind) => {
+        <dl className={`grid gap-2 ${COLUMNS[kinds.length] ?? 'grid-cols-2'}`}>
+          {kinds.map((kind) => {
             const record = records[kind];
+            const shown = record && formatRecord(record, weight, timed);
             return (
-              <div key={kind} className="rounded-xl bg-slate-900 p-3">
+              <div
+                key={kind}
+                // "77,5 kg × 8" does not fit in a third of a phone screen.
+                className={`rounded-xl bg-slate-900 p-3 ${kind === 'setVolume' && kinds.length === 3 ? 'col-span-full' : ''}`}
+              >
                 <dt className="text-xs text-slate-400 uppercase">
                   {strings.progress.recordKinds[kind]}
                 </dt>
                 <dd className="text-lg font-bold text-slate-100 tabular-nums">
-                  {record ? weight.withUnit(record.value) : '—'}
+                  {shown?.value ?? '—'}
                 </dd>
-                {record && (
+                {shown?.detail && (
                   <dd className="text-xs text-slate-400">
-                    {strings.progress.recordDetail(weight.withUnit(record.weightKg), record.reps)}
-                    {kind === 'oneRepMax' && !isReliableEstimate(record.reps) && (
+                    {shown.detail}
+                    {kind === 'oneRepMax' && !isReliableEstimate(record?.reps ?? 0) && (
                       <span title={strings.progress.unreliable}> *</span>
                     )}
                   </dd>
@@ -61,7 +98,7 @@ export function ExerciseProgressPage() {
 
         <Segmented
           label={strings.progress.metricLabel}
-          options={METRICS}
+          options={metrics}
           value={metric}
           onChange={setMetric}
           format={(m) => strings.progress.metrics[m]}
@@ -94,14 +131,18 @@ export function ExerciseProgressPage() {
                 <thead>
                   <tr>
                     <th scope="col">{strings.progress.tableDate}</th>
-                    <th scope="col">{strings.progress.tableValue(weight.unit)}</th>
+                    <th scope="col">{strings.progress.tableValue(unitName)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {points.map((point) => (
                     <tr key={point.workoutId}>
                       <td>{formatShortDate(point.performedAt)}</td>
-                      <td>{weight.number(point[metric])}</td>
+                      <td>
+                        {unitKind === 'weight'
+                          ? weight.number(point[metric])
+                          : String(point[metric])}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -129,20 +170,27 @@ export function ExerciseProgressPage() {
             <p className="text-sm text-slate-400">{strings.progress.noRecords}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-slate-800 rounded-xl bg-slate-900">
-              {events.map((event) => (
-                <li
-                  key={`${event.setId}-${event.kind}`}
-                  className="flex items-center justify-between gap-2 px-3 py-2 text-sm"
-                >
-                  <span className="text-slate-300">
-                    🏆 {strings.progress.recordKinds[event.kind]}{' '}
-                    <span className="font-semibold text-emerald-400">
-                      {weight.withUnit(event.value)}
+              {events.map((event) => {
+                const shown = formatRecord(event, weight, timed);
+                return (
+                  <li
+                    key={`${event.setId}-${event.kind}`}
+                    className="flex items-center gap-2 px-3 py-2 text-sm"
+                  >
+                    <TrophyIcon width={16} height={16} className="shrink-0 text-amber-300" />
+                    <span className="min-w-0 flex-1 text-slate-300">
+                      {strings.progress.recordKinds[event.kind]}{' '}
+                      <span className="font-semibold text-emerald-400">{shown.value}</span>
+                      {event.kind === 'setVolume' && shown.detail && (
+                        <span className="text-slate-400"> · {shown.detail}</span>
+                      )}
                     </span>
-                  </span>
-                  <span className="text-slate-400">{formatShortDate(event.performedAt)}</span>
-                </li>
-              ))}
+                    <span className="shrink-0 text-slate-400">
+                      {formatShortDate(event.performedAt)}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

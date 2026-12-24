@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { dayKey, monthGrid } from '@/lib/calendar';
 import { formatMonth } from '@/lib/dates';
 import { strings } from '@/lib/strings';
@@ -41,7 +42,7 @@ export function MonthCalendar({ workoutTimes, now }: MonthCalendarProps) {
             move(-1);
           }}
         >
-          ‹
+          <ChevronLeftIcon />
         </button>
         <h2 className="font-semibold text-slate-100" aria-live="polite">
           {monthLabel}
@@ -55,7 +56,7 @@ export function MonthCalendar({ workoutTimes, now }: MonthCalendarProps) {
             move(1);
           }}
         >
-          ›
+          <ChevronRightIcon />
         </button>
       </div>
       <div

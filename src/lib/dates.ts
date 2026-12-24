@@ -79,3 +79,15 @@ export function groupByMonth<T>(
   }
   return groups;
 }
+
+/** Local time as the value of a `datetime-local` input: "2026-12-07T18:30". */
+export function toDateTimeInput(timestamp: number): string {
+  const date = new Date(timestamp);
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Reads a `datetime-local` value as local time; `undefined` if incomplete. */
+export function fromDateTimeInput(value: string): number | undefined {
+  const timestamp = new Date(value).getTime();
+  return Number.isNaN(timestamp) || timestamp < 0 ? undefined : timestamp;
+}

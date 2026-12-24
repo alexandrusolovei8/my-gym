@@ -1,4 +1,12 @@
-import { formatMonth, formatShortDate, formatWorkoutDate, groupByMonth, monthKey } from './dates';
+import {
+  formatMonth,
+  formatShortDate,
+  formatWorkoutDate,
+  fromDateTimeInput,
+  groupByMonth,
+  monthKey,
+  toDateTimeInput,
+} from './dates';
 
 const at = (y: number, m: number, d: number, h = 12, min = 0) =>
   new Date(y, m, d, h, min).getTime();
@@ -29,5 +37,18 @@ describe('groupByMonth', () => {
 
   it('returns no groups for no items', () => {
     expect(groupByMonth([], (t: number) => t)).toEqual([]);
+  });
+});
+
+describe('datetime-local values', () => {
+  it('round-trips local time', () => {
+    const at = new Date(2026, 0, 5, 7, 9).getTime();
+
+    expect(toDateTimeInput(at)).toBe('2026-01-05T07:09');
+    expect(fromDateTimeInput('2026-01-05T07:09')).toBe(at);
+  });
+
+  it('rejects an empty or half-written value', () => {
+    expect(fromDateTimeInput('')).toBeUndefined();
   });
 });

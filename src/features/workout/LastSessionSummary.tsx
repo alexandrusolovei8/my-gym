@@ -32,11 +32,13 @@ export function LastSessionSummary({
       {strings.workout.lastTime(formatDaysAgo(last.workout.startedAt, now))}{' '}
       <span className="font-medium text-slate-300 tabular-nums">
         {last.sets
-          .map((set) =>
-            timed
+          .map((set) => {
+            const badge = strings.workout.setTypeBadges[set.type];
+            const value = timed
               ? `${set.weightKg > 0 ? `${weight.number(set.weightKg)}×` : ''}${String(set.reps)} s`
-              : `${weight.number(set.weightKg)}×${String(set.reps)}`,
-          )
+              : `${weight.number(set.weightKg)}×${String(set.reps)}`;
+            return badge ? `${badge} ${value}` : value;
+          })
           .join(' · ')}
       </span>
     </p>

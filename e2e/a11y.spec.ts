@@ -44,11 +44,26 @@ test('every screen passes axe (WCAG 2.1 AA) with realistic data', async ({ page 
   await expectNoViolations(page, 'settings');
 
   await page.goto('/');
+  await expect(page.getByRole('link', { name: /Última sesión/ })).toBeVisible();
+  await expectNoViolations(page, 'home dashboard');
   await page.getByRole('button', { name: 'Empezar Torso' }).click();
   await expect(page.getByRole('region', { name: 'Press de banca' })).toBeVisible();
   await page.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).first().click();
   await expect(page.getByRole('timer')).toBeVisible();
   await expectNoViolations(page, 'active workout with rest timer');
+
+  await page
+    .getByRole('button', { name: /^Opciones de la serie 1/ })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoViolations(page, 'set options sheet');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Opciones de Press de banca' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectNoViolations(page, 'exercise options sheet');
+  await page.keyboard.press('Escape');
 
   await page.getByRole('link', { name: /Añadir ejercicio/ }).click();
   await expect(page.getByRole('searchbox')).toBeVisible();

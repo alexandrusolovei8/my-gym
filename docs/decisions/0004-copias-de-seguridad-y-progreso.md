@@ -28,7 +28,8 @@ gráficas) que no complique el modelo de datos.
 - `app` y `schemaVersion` permiten rechazar archivos ajenos y migrar copias antiguas cuando cambie
   el esquema.
 - El **CSV** es solo de exportación (una fila por serie, con BOM UTF-8 para que Excel muestre bien
-  las tildes). Sirve para analizar en una hoja de cálculo, no para restaurar.
+  las tildes). Sirve para analizar en una hoja de cálculo, no para restaurar. El separador y el
+  decimal se eligen en Ajustes ([ADR 0007](0007-marcas-del-catalogo-descanso-y-csv.md)).
 
 ### Validación con Zod (`zod/mini`)
 

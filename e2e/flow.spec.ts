@@ -122,3 +122,16 @@ test('swipe a set to the left to delete it, then undo', async ({ page }) => {
   await page.mouse.up();
   await expect(bench.getByRole('listitem')).toHaveCount(2);
 });
+
+test('the ?demo=1 link opens a filled app that can be emptied in one tap', async ({ page }) => {
+  await page.goto('/?demo=1');
+  const exit = page.getByRole('button', { name: 'Salir de la demo' });
+  await expect(exit).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('link', { name: /Última sesión/ })).toBeVisible();
+
+  await exit.click();
+  await expect(exit).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Probar con datos de ejemplo' })).toBeVisible();
+});

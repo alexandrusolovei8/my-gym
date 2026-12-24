@@ -1,5 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { guard } from '@/components/guard';
+import { ListIcon, PlayIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { useRoutines } from '@/features/routines/hooks';
 import { routineActions } from '@/features/routines/routineActions';
@@ -11,9 +14,12 @@ export function RoutinesPage() {
   const routines = useRoutines();
   const startRoutine = useStartRoutine();
 
-  const create = async () => {
-    const routine = await routineActions.createRoutine(strings.routines.defaultName);
-    await navigate(`/routines/${routine.id}`);
+  const create = () => {
+    void guard(
+      routineActions
+        .createRoutine(strings.routines.defaultName)
+        .then((routine) => navigate(`/routines/${routine.id}`)),
+    );
   };
 
   return (
@@ -21,9 +27,7 @@ export function RoutinesPage() {
       <PageHeader title={strings.routines.title} />
       <main className="flex flex-col gap-2 p-3">
         {routines === undefined && <p className="text-slate-400">{strings.common.loading}</p>}
-        {routines?.length === 0 && (
-          <p className="py-6 text-center text-slate-400">{strings.routines.empty}</p>
-        )}
+        {routines?.length === 0 && <EmptyState icon={<ListIcon />} text={strings.routines.empty} />}
         <ul className="flex flex-col gap-2">
           {routines?.map((routine) => (
             <li key={routine.id} className="flex items-center gap-2 rounded-2xl bg-slate-900 p-2">
@@ -39,14 +43,14 @@ export function RoutinesPage() {
               <Button
                 aria-label={strings.routines.startLabel(routine.name)}
                 disabled={routine.items.length === 0}
-                onClick={() => void startRoutine(routine.id)}
+                onClick={() => void guard(startRoutine(routine.id))}
               >
-                ▶ {strings.routines.start}
+                <PlayIcon width={16} height={16} /> {strings.routines.start}
               </Button>
             </li>
           ))}
         </ul>
-        <Button variant="secondary" block className="mt-2" onClick={() => void create()}>
+        <Button variant="secondary" block className="mt-2" onClick={create}>
           + {strings.routines.create}
         </Button>
       </main>

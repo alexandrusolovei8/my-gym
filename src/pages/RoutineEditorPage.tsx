@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
-import { TrashIcon } from '@/components/icons';
+import { guard } from '@/components/guard';
+import { PlayIcon, TrashIcon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { useToastStore } from '@/components/toastStore';
 import { useRoutine } from '@/features/routines/hooks';
@@ -35,7 +36,7 @@ export function RoutineEditorPage() {
     showToast({
       message: strings.routines.deleted,
       actionLabel: strings.toast.undo,
-      onAction: () => void routineActions.restoreRoutine(routine.id),
+      onAction: () => void guard(routineActions.restoreRoutine(routine.id)),
     });
   };
 
@@ -68,7 +69,9 @@ export function RoutineEditorPage() {
             onFocus={(event) => {
               event.currentTarget.select();
             }}
-            onBlur={(event) => void routineActions.rename(routine.id, event.target.value)}
+            onBlur={(event) => {
+              void guard(routineActions.rename(routine.id, event.target.value));
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter') event.currentTarget.blur();
             }}
@@ -97,8 +100,12 @@ export function RoutineEditorPage() {
           + {strings.routines.addExercise}
         </Link>
 
-        <Button block disabled={items.length === 0} onClick={() => void startRoutine(routine.id)}>
-          ▶ {strings.routines.startWorkout}
+        <Button
+          block
+          disabled={items.length === 0}
+          onClick={() => void guard(startRoutine(routine.id))}
+        >
+          <PlayIcon width={18} height={18} /> {strings.routines.startWorkout}
         </Button>
       </main>
 
@@ -108,7 +115,7 @@ export function RoutineEditorPage() {
         onClose={closeConfirm}
       >
         <div className="flex flex-col gap-2">
-          <Button variant="danger" block onClick={() => void deleteRoutine()}>
+          <Button variant="danger" block onClick={() => void guard(deleteRoutine())}>
             {strings.routines.delete}
           </Button>
           <Button variant="ghost" block onClick={closeConfirm}>
